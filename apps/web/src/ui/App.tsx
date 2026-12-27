@@ -12,6 +12,15 @@ import { Kits } from './Kits'
 import { Overview } from './Overview'
 import { Stage } from './Stage'
 
+/** The app's own sign, as in its icon. */
+const Mark = () => (
+  <svg aria-hidden="true" viewBox="0 0 192 192" className="size-7 shrink-0">
+    <rect width="192" height="192" rx="44" fill="#2e2e33" />
+    <rect x="47" y="43" width="42" height="107" rx="3" fill="#efefef" />
+    <rect x="104" y="70" width="42" height="80" rx="3" fill="#efefef" />
+  </svg>
+)
+
 function useRoute() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => {
@@ -73,10 +82,16 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center border-b border-edge px-6 max-md:px-3.5">
-        <a href="#/" className="font-bold">
+      <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2.5 border-b border-edge bg-app/90 px-6 backdrop-blur max-md:px-3.5">
+        <a href="#/" className="flex items-center gap-2.5 rounded-lg font-bold">
+          <Mark />
           {APP_NAME}
         </a>
+        {isWeb && (
+          <span className="rounded-full border border-edge px-2 py-0.5 text-[11px] font-medium text-dim">
+            Web version
+          </span>
+        )}
       </header>
       <ErrorBar />
       <main className="mx-auto w-full max-w-6xl grow px-6 py-8 max-md:px-3.5 max-md:py-5">
@@ -92,7 +107,9 @@ export function App() {
             </button>
           </div>
         ) : (
-          <p className="text-dim">Opening…</p>
+          <p role="status" className="text-dim">
+            Opening…
+          </p>
         )}
       </main>
     </div>

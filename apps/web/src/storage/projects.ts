@@ -2,7 +2,7 @@
  * The projects of the web version, in the browser. It answers as the server does (`apps/server/src/store.ts`), so that
  * the interface need not know which of the two it talks to.
  */
-import { ASSET_NAME, newProduct, type Product, parseProduct } from '@storelit/schema'
+import { ASSET_NAME, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
 import { KIT_NAME, TEMPLATE_ID, type Template, TemplateSchema } from '@storelit/templates/schema'
 import { ApiError, type ExportFolders, type Opened, type ProjectEntry, typeOfExport } from '../contract'
 import type { Disk, Records } from './disk'
@@ -55,11 +55,12 @@ export function createProjects(disk: Disk) {
       return all.map((project) => {
         const { id, changed, copy: folder } = project
         try {
-          const { name, tagline, assets, brand } = productOf(project)
+          const { name, tagline, assets, brand, types } = productOf(project)
           const logo = assets.filter((a) => a.id === brand.logoAssetId)
           const shots = assets.filter((a) => a.kind === 'screenshot')
           const cover = [...logo, ...shots.slice(0, 4)].map(({ file, mime }) => ({ file, mime }))
-          return { id, name, tagline, folder, missing: false, changed, cover }
+          const captures = assets.filter(isCapture).length
+          return { id, name, tagline, folder, missing: false, changed, cover, logo: logo.length > 0, types, captures }
         } catch (e) {
           const problem = e instanceof Error ? e.message : String(e)
           return { id, name: String(project.product?.name ?? id), folder, missing: false, changed, problem }
