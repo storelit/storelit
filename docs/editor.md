@@ -82,10 +82,18 @@ to the one that is on show when you add it. **Device of …** below each file in
 size of every screen. A screen takes every screenshot of about its shape: a phone's goes on every phone, but not on a tablet.
 Where nothing fits, the device says which size to bring. Nothing is ever stretched: up to 5% off, a screenshot fills the screen and is trimmed; further off, all of it is shown with bars beside it. Below each file you can choose either for good.
 
-Many presets are shared by devices of about the same size: the ordinary phones, the two tablets, the four laptops, the monitor
-and the iMac. Spacing, props and camera were measured with each of them, and a device's page lists only what was. Foldables
-have their own. The plain phone is no longer offered; a project that has screenshots for it still
-shows it, under "No longer offered".
+Many presets are shared by devices of about the same size: the ordinary phones, the tablets, the laptops, the monitor
+and the iMac. Spacing, props and camera were measured with each of them, and a device's page lists only what was. Folding
+phones have their own: those that are wide when shut, the iPhone Duo and the Galaxy Z Fold8, share theirs, and those that are
+tall when shut, like a phone, the Galaxy Z Fold8 Ultra and the Pixel 11 Pro Fold, share some of the films and scenes. The plain
+phone and the Dell and Razer laptops are no longer offered; a project that has screenshots for them still shows them, under
+"No longer offered". The Galaxy Book is now the usual laptop.
+
+Tablets stand at their real sizes beside each other: the iPad mini is smaller than the iPad 11, and the Galaxy Tab S12 Ultra
+larger than the Galaxy Tab. The 13-inch iPad and the Galaxy Tab kept the sizes they had before, so pictures made with them do
+not change; beside an iPad, the Galaxy Tab stands a little larger than it really is. Phones and laptops are each shown the
+same size. The Galaxy Tab S12 Ultra has a notch in a long edge of its screen: held sideways, it sits over the top of the
+screenshot, where the status bar is, and held upright nothing covers it.
 
 Each kit offers the devices that belong in it: iPhones and iPads for the App Store, Macs for the Mac App Store, Android
 phones, folding phones and tablets for Play, laptops, monitors and windows for extensions and the desktop stores. Launch
@@ -102,7 +110,8 @@ is past 90°, so the picture jumps there. A phone that you turned or moved stays
 Each screen shows screenshots of its own. With some for the outer screen alone a phone opens to 90°, and with some for the
 inner one alone it shuts to 91°; the panel says which size to add. In store kits it faces the front, and each picture is of one screen. Which screen
 one came from is read from its exact size in pixels: 1398×2034 and 1878×2670 or 2007×2853 for an iPhone Duo, 1248×1972 and
-2448×1848 for a Galaxy Z Fold8. If yours has another size, choose the screen below it in **Assets**. As soon as there is one, the App Store kit makes
+2448×1848 for a Galaxy Z Fold8, 2256×2504 for the inner screen of a Galaxy Z Fold8 Ultra and 2076×2152 for that of a
+Pixel 11 Pro Fold, whose outer screens take a phone's screenshots. If yours has another size, choose the screen below it in **Assets**. As soon as there is one, the App Store kit makes
 the pictures for the iPhone Duo's two displays and the Play kit the ones for its foldable section, which must hold a square, a wide and an upright
 one: the kit names what is missing.
 
