@@ -75,6 +75,11 @@ export interface DeviceRecord {
   asked?: readonly Pixels[]
   /** Of a folding phone that is shut: the record with its inner screen on. */
   opens?: string
+  /**
+   * Of both screens of a folding phone that is tall when shut, like a phone, and nearly square when open. Presets for
+   * the wide ones, which are nearly square when shut, are not for these, unless one names them in `also`.
+   */
+  tall?: true
   /** The 3D model it is drawn from, in `packages/render/models`. Both screens of a folding phone are in one. */
   drawing?: string
   /**
@@ -99,6 +104,7 @@ const PHONES = [0.42, 0.57] as const
 const TABLETS = [0.6, 0.8] as const
 const WIDE_COVERS = [0.6, 0.72] as const
 const WIDE_INNERS = [1.25, 1.5] as const
+const TALL_INNERS = [0.85, 1.05] as const
 const LAPTOPS = [1.45, 1.8] as const
 const DISPLAYS = [1.45, 1.9] as const
 
@@ -318,6 +324,55 @@ export const DEVICES = {
     drawing: 'android-fold',
     look: { body: '#c3b8d0', glass: BLACK, metal: 0.55, cut: 'hole' },
   },
+  // The tall ones. Shut, they take a phone's captures.
+  'fold-ultra': {
+    is: 'samsung-fold-ultra',
+    name: 'Samsung Fold Ultra Style',
+    of: 'android',
+    family: 'cover',
+    list: ['Foldables', 3],
+    tall: true,
+    screen: [1080, 2520],
+    takes: PHONES,
+    opens: 'fold-ultra-open',
+    drawing: 'fold-ultra',
+    look: { body: '#3a3b40', glass: BLACK, metal: 0.6, cut: 'hole' },
+  },
+  'fold-ultra-open': {
+    is: 'samsung-fold-ultra',
+    name: 'Samsung Fold Ultra Style, open',
+    of: 'android',
+    family: 'inner',
+    tall: true,
+    screen: [2256, 2504],
+    takes: TALL_INNERS,
+    drawing: 'fold-ultra',
+    look: { body: '#3a3b40', glass: BLACK, metal: 0.6, cut: 'hole' },
+  },
+  'pixel-fold': {
+    is: 'google-pixel-fold',
+    name: 'Google Pixel Fold Style',
+    of: 'android',
+    family: 'cover',
+    list: ['Foldables', 4],
+    tall: true,
+    screen: [1080, 2342],
+    takes: PHONES,
+    opens: 'pixel-fold-open',
+    drawing: 'pixel-fold',
+    look: { body: '#4a5047', glass: BLACK, metal: 0.55, cut: 'hole' },
+  },
+  'pixel-fold-open': {
+    is: 'google-pixel-fold',
+    name: 'Google Pixel Fold Style, open',
+    of: 'android',
+    family: 'inner',
+    tall: true,
+    screen: [2076, 2152],
+    takes: TALL_INNERS,
+    drawing: 'pixel-fold',
+    look: { body: '#4a5047', glass: BLACK, metal: 0.55, cut: 'hole' },
+  },
   'macbook-pro': {
     is: 'macbook-pro',
     name: 'MacBook Pro Style',
@@ -424,6 +479,13 @@ export const shutOf = (id: DeviceId): DeviceId => foldingOf(id)?.shut ?? id
 /** What people and agents call a device. Both screens of a folding phone have one name. */
 export const publicId = (id: DeviceId): string => DEVICES[id].is
 export const isHidden = (id: DeviceId) => !!recordOf(id).hidden
+/** A folding phone that is tall when shut. See `tall`. */
+export const isTall = (id: DeviceId) => !!recordOf(id).tall
+/**
+ * The kind of device that a capture from it is like: the outer screen of a tall foldable is a phone's. Captures of one
+ * kind help out on another device of that kind.
+ */
+export const kindOf = (id: DeviceId): Shape => (isTall(id) && shapeOf(id) === 'cover' ? 'phone' : shapeOf(id))
 /** The devices to choose from, as they stand on a list. A folding phone is there once. */
 export const DEVICE_GROUPS = LISTS.map((name) => ({
   name,
@@ -531,7 +593,9 @@ const WIDE = 1.2
 /** Whether a capture turns the device by a quarter. An open foldable is wide by itself, so an upright one turns it. */
 export const isTurned = (id: DeviceId, aspect: number) => {
   const shape = shapeOf(id)
-  return shape === 'inner' ? aspect < 1 / WIDE : shape !== 'desktop' && aspect > WIDE
+  if (shape !== 'inner') return shape !== 'desktop' && aspect > WIDE
+  // The inner screen of a tall foldable is a little higher than wide, so any wide capture turns it.
+  return isTall(id) ? aspect > 1 : aspect < 1 / WIDE
 }
 /** Width / height of a window without a page in it. */
 const WINDOW = 1.55

@@ -7,6 +7,8 @@ import {
   DEVICES,
   type DeviceId,
   foldingOf,
+  isTall,
+  kindOf,
   LISTED,
   type Product,
   parseProduct,
@@ -105,15 +107,17 @@ const phones = LISTED.filter((id) => shapeOf(id) === 'phone')
 describe('the shape that a screen takes', () => {
   it('is that of every other device of its size', () => {
     const takes = (a: DeviceId, b: DeviceId) => takesShape(a, recordOf(b).screen![0] / recordOf(b).screen![1])
+    // The outer screen of a tall foldable is a phone's; the inner screens of tall and wide ones are not alike.
+    const group = (id: DeviceId) => (shapeOf(id) === 'inner' ? `inner ${isTall(id)}` : kindOf(id))
     for (const one of DEVICE_IDS.filter((id) => recordOf(id).screen))
-      for (const two of DEVICE_IDS.filter((id) => recordOf(id).screen && shapeOf(id) === shapeOf(one)))
+      for (const two of DEVICE_IDS.filter((id) => recordOf(id).screen && group(id) === group(one)))
         expect(takes(one, two), `${two} on ${one}`).toBe(true)
   })
   it('of a phone is never that of a tablet, a foldable or a computer, nor the other way round', () => {
     for (const phone of phones)
       for (const other of LISTED.flatMap((id) => [id, ...(foldingOf(id) ? [foldingOf(id)!.open] : [])])) {
         const [one, two] = [recordOf(phone).screen!, recordOf(other).screen]
-        if (!two || shapeOf(other) === 'phone') continue
+        if (!two || kindOf(other) === 'phone') continue
         expect(takesShape(other, one[0] / one[1]), `${phone} on ${other}`).toBe(false)
         // On its side a phone's own capture is as wide as a page on a computer, which phones do show.
         if (shapeOf(other) !== 'desktop') expect(takesShape(phone, two[0] / two[1]), `${other} on ${phone}`).toBe(false)
@@ -139,11 +143,12 @@ describe('one set of captures', () => {
   })
   it('from a folding phone fills the other one of its size, shut and open', () => {
     const folding = LISTED.filter((id) => foldingOf(id))
-    expect(folding.length).toBe(2)
+    expect(folding.length).toBe(4)
     for (const device of folding) {
       const p = project(['android', 'ios'], ...from(device, 3), ...from(foldingOf(device)!.open, 3))
       each(p, ({ on, missing }, where, at) => {
-        if (!folding.includes(at)) return
+        // A tall one's are a phone's on its outer screen, and of no wide one's shape.
+        if (!folding.includes(at) || isTall(at) !== isTall(device)) return
         expect(missing, where).toBeUndefined()
         for (const { device, shown } of on) expect(shown && shapeOf(shown.device!), where).toBe(shapeOf(device))
       })
@@ -155,7 +160,7 @@ describe('one set of captures', () => {
       for (const id of DEVICE_IDS) {
         const p = project(types, ...from(id, 2))
         each(p, ({ on }, where) => {
-          for (const { device, shown } of on) if (shown) expect(shapeOf(device), `${id} in ${where}`).toBe(shapeOf(id))
+          for (const { device, shown } of on) if (shown) expect(kindOf(device), `${id} in ${where}`).toBe(kindOf(id))
         })
       }
   })

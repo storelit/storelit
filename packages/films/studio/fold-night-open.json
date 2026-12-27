@@ -26,6 +26,7 @@
       "body": "ink",
       "fold": 140,
       "device": "android-fold-open",
+      "also": ["fold-ultra-open", "pixel-fold-open"],
       "slot": "inner.1"
     }
   ],

@@ -128,7 +128,7 @@ describe('devices in a store', () => {
       'ipad-mini',
       'iphone-duo',
     ])
-    expect(listed('play-store')).toHaveLength(6)
+    expect(listed('play-store')).toHaveLength(8)
     expect(makers(devicesFor(store))).toEqual(new Set(['apple']))
     expect(makers(devicesFor(kit('play-store')))).not.toContain('apple')
   })

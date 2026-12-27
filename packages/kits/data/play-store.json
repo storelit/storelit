@@ -282,6 +282,10 @@
   "phone",
   "android-fold",
   "android-fold-open",
+  "fold-ultra",
+  "fold-ultra-open",
+  "pixel-fold",
+  "pixel-fold-open",
   "android-tablet"
  ],
  "deviceNote": {
