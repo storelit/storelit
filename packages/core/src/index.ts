@@ -649,8 +649,8 @@ export function templateOf(product: Product, kit: Kit, mine: readonly Template[]
 
 /**
  * The product with a file added. A new version of a capture, known by its name, kind, platform and shape, takes the
- * place of the old one, so every kit, mockup and film that showed it shows the new one. Anything less certain is added
- * beside the others, for the device that `withItsDevice` finds.
+ * place of the old one and keeps its words, so every kit, mockup and film that showed it shows the new one. Anything less
+ * certain is added beside the others, for the device that `withItsDevice` finds.
  */
 export function withAsset(
   product: Product,
@@ -670,7 +670,8 @@ export function withAsset(
       a.name === asset.name &&
       a.kind === asset.kind &&
       a.platform === asset.platform &&
-      Math.abs(shape(a) / shape(asset) - 1) < 0.02,
+      // A drawing goes by its name alone. A piece stays at its place on the capture it was cut from.
+      ((a.kind === 'art' && !a.from) || Math.abs(shape(a) / shape(asset) - 1) < 0.02),
   )
   if (old.length !== 1) return { product: { ...product, assets: [...product.assets, asset] }, replaced: false }
   const [{ id }] = old as [Asset]
@@ -680,7 +681,14 @@ export function withAsset(
       assets: product.assets.map((a) => {
         if (a.id !== id) return a
         const { device: _, ...rest } = asset
-        return { ...rest, id, ...(a.device ? { device: a.device } : {}), ...(a.fit ? { fit: a.fit } : {}) }
+        return {
+          ...rest,
+          id,
+          ...(a.device ? { device: a.device } : {}),
+          ...(a.fit ? { fit: a.fit } : {}),
+          ...(a.headline ? { headline: a.headline } : {}),
+          ...(a.subline ? { subline: a.subline } : {}),
+        }
       }),
     },
     replaced: true,

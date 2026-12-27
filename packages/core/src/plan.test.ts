@@ -238,6 +238,27 @@ describe('a file with a known name', () => {
       ['a2', shot(2).hash],
     ])
   })
+  it('keeps the words that were written for the old one', () => {
+    const said = { headline: 'Know your *soil*', subline: 'At a glance' }
+    const { product: next } = withAsset(
+      product([{ ...shot(1), ...said }, shot(2)]),
+      newer({ width: 1236, height: 2745 }),
+    )
+    expect(next.assets.find((a) => a.id === 'a1')).toMatchObject({ hash: shot(3).hash, width: 1236, ...said })
+  })
+  it('takes the place of a drawing whatever its shape, but not of a piece of a capture', () => {
+    const wave = (n: number, extra: Partial<Asset> = {}): Asset => ({
+      ...shot(n),
+      kind: 'art',
+      name: 'wave.svg',
+      ...extra,
+    })
+    const wide = { width: 900, height: 100 }
+    const drawn = product([shot(1), wave(2)])
+    expect(withAsset(drawn, wave(3, wide))).toMatchObject({ replaced: true, product: { assets: { length: 3 } } })
+    const cut = product([shot(1), wave(2, { from: 'a1', at: [0, 0, 0.5, 0.5] })])
+    expect(withAsset(cut, wave(3, wide)).replaced).toBe(false)
+  })
   it('is added beside it when its shape, kind or platform differs', () => {
     for (const other of [
       newer({ width: 2400, height: 1080 }),
