@@ -61,7 +61,7 @@ screens, template, words. They can change any of it afterwards.
 Read the code of the product you are in, for:
 
 - **Its name**, as users see it, and in one line what it does and for whom.
-- **What it is**: `android` (an AndroidManifest), `ios` (an Xcode project), `chrome-extension` (a manifest.json with
+- **What it is**: `android` (an AndroidManifest, or a web app that is on Google Play: its README, `twa-manifest.json` or `assetlinks.json` say so), `ios` (an Xcode project), `chrome-extension` (a manifest.json with
   `manifest_version`), `firefox-addon`, `web`, `desktop` (Electron, Tauri). Flutter, React Native and Expo apps are often both
   `android` and `ios`. Give every type that applies.
 - **Its look**: colours, tinted surfaces, corners, font, illustrations and icons, from its theme files (`colors.xml`, `Theme.kt`, Tailwind or CSS
@@ -78,7 +78,7 @@ storelit list projects --json
 
 **There is one for this product** (the same name): use it. `storelit show Loam` says what is in it. Never make a second one, and never undo what
 is there: the user may have changed words, colours and positions by hand. Add only what this request still needs, such as a
-recording for a film or tablet screens. A file added under a name that is already there replaces the old one everywhere.
+recording for a film or tablet screens. A newer version of a file, with the same name and shape, replaces the old one everywhere and keeps its words.
 
 **There is none**: make it, with every type of the product.
 

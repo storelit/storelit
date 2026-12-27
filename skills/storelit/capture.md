@@ -52,7 +52,7 @@ Write the places down while the screen is open: after the next tap they are gone
 | For                        | Captures                                                                                               |
 | -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Phone stores               | Whole screen, upright, full resolution, all from the same device                                       |
-| Google Play, tablets       | At least four from an Android tablet, upright or sideways                                              |
+| Google Play, tablets       | At least four from an Android tablet, upright or sideways, if the app has a layout for them            |
 | App Store with an iPad app | The same screens from a 13-inch iPad                                                                   |
 | Folding phones             | Both screens, each in its own exact size: see "Folding phones"                                         |
 | Websites, desktop apps     | The page or window's content without the browser's bars, 1600×1000 or larger                           |
@@ -171,8 +171,10 @@ await page.evaluate(() => document.fonts.ready)
 await page.waitForLoadState('networkidle')
 await page.screenshot({ path: '1-home.png', animations: 'disabled' })
 // Where a card is, for "storelit cut".
-const { x, y, width, height } = await page.locator('.today-card').first().boundingBox()
-console.log('1-home.png', [x, y, width, height].map((v) => Math.round(v * 2)).join(','))
+const card = await page.locator('.today-card:visible').first().boundingBox()
+const [x, y] = [card.x, card.y].map((v) => Math.ceil(v * 2)) // times the deviceScaleFactor, and never past its edge
+const [right, bottom] = [card.x + card.width, card.y + card.height].map((v) => Math.floor(v * 2))
+console.log('1-home.png', [x, y, right - x, bottom - y].join(','))
 
 await page.screencast.start({ path: 'use.webm', size: { width: 1600, height: 1000 }, quality: 100 })
 await page.getByRole('link', { name: 'Search' }).click()
@@ -185,7 +187,8 @@ await browser.close()
 `await page.clock.setFixedTime(new Date('2026-05-14T09:30'))` before `goto` keeps one day on all screens, and `page.route` answers for the server with the
 data you want to show. `page.addStyleTag` hides a badge or a scrollbar.
 
-For a site on a phone, use a viewport of 412×915 with `deviceScaleFactor: 3`.
+For a site or web app on a phone, use a viewport of 412×915 with `deviceScaleFactor: 3`. Such a capture has no status bar, and the camera of the drawn phone lies over the middle of its
+upper 48 pixels. If anything of the page is there, move the page down for the capture: `page.addStyleTag({ content: 'body { padding-top: 52px }' })`, or what its layout needs.
 
 ## Browser extensions
 

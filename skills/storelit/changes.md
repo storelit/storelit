@@ -115,7 +115,7 @@ expensive: 10 to 30 degrees in a scene. After a cut start from another side. Loo
 
 ## Every part
 
-- `captures` holds the words about a screenshot. They stay with it when files are reordered or replaced. An empty text or
+- `captures` holds the words about a screenshot. They stay with it when files are reordered, or replaced by a newer version. An empty text or
   `null` takes them away.
 - `words` are for one kit only and win over the capture's. `""` leaves that text empty, `null` goes back to the capture's.
 - `words`, `theme` and `layers` belong to the template chosen in the same change, or else the current one. Words keep
@@ -158,14 +158,18 @@ expensive: 10 to 30 degrees in a scene. After a cut start from another side. Loo
   the current one. `mockups.md` lists both, and says how to turn and move a device of a realistic one with `moved`.
 - `screens` takes a file name, `"auto"` to fill it automatically, or `null` to leave it empty.
 - A layer can also have `dx`, `dy` (fractions of the picture), `scale`, `rotation`, `hidden`, and for texts, shapes and
-  the plate below a logo `color`. `null` in place
+  the plate below a logo `color`. The first four come on top of what the template has: a card that leans by -2 is straight with `"rotation": 2`. `check` names
+  the layers that people change most. `storelit template show play-store my-loam-shelf` has them all, also the shapes of a `row`. `null` in place
   of a layer undoes all of its changes.
+- **The icon of Google Play** is the logo on the ground. A logo that has a ground of its own fills the picture with `"layers": { "icon/icon/logo": { "scale": 1.6 } }`, a little larger than it was. An app that is in the
+  store already keeps the icon it has: leave this one out with `off`.
 - `*Stars*` in a headline or subline make those words stand out, in the way of the template: `Know your *soil*`.
 - Art and pieces have layers too. `"hidden": true` takes one away, `dx`, `dy` and `scale` move and size it.
 - `order` names files that come first. The first screenshot fills the first picture, and so on.
 - `off` replaces the whole list of pictures that are left out.
 - To replace a capture with a newer version, `add` a file with the same name and shape. Every picture and film that
-  showed it then shows the new one.
+  showed it then shows the new one, with the same words. `add` says "Replaced". If it says "Added", the shape is another one, and both
+  files are there: take the old one out with `remove`. A drawing goes by its name alone. Pieces show the old capture until you cut them again.
 
 ## A template of your own
 
