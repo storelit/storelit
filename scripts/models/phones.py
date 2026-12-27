@@ -1,4 +1,6 @@
 """Phones and tablets, seen from the front: x and y from the middle, z = 0 at the glass, the back at -depth."""
+import math
+
 import numpy as np
 from shapes import ON, barrel, box, button, circle, curve, dot, flash, lens, pill, plate, raised, rim, slot, turned
 
@@ -399,6 +401,34 @@ def tablet():
     return {"size": [w, h, d], "edge": edge, "corner": s.corner, "round": [3.4, 3.4], "rim": 0.95}, [(FLAT, s.parts)]
 
 
+def tablet_ultra():
+    """The 14.6-inch Samsung tab. Its front camera sits in a notch in the middle of a long side, which is above the screen
+    when it is held sideways."""
+    w, h, d = 208.5, 326.3, 5.1
+    # Samsung gives 14.6 inches, or 369.9 mm, across the screen.
+    edge = screen_in(w, h, (1848, 2960), math.hypot(1848, 2960) / (369.9 / 25.4))
+    s = Slab(w, h, d, 10.5)
+    s.body((0.5, 0.5), (0.7, 0.7), s.seams([("l", 28), ("r", 28), ("l", h - 28), ("r", h - 28), ("t", 34), ("t", w - 34), ("b", 34), ("b", w - 34)], 1.4))
+    s.back(s.line.at(s.inner), (), "body")
+    x, y = -w / 2, h / 2
+    for cy, eye, clear in ((15.0, 0.24, 0.4), (33.4, 0.2, 0.36)):
+        s.behind(lens(8.0, 2.1, x + 15.0, y - cy, 0.65, eye, clear, deep=1.7))
+    s.behind(flash(2.3, x + 15.0, y - 47.4))
+    s.right(button(13.0, 1.9, 0.4), y - 40)
+    s.right(button(24.0, 1.9, 0.4), y - 66)
+    # Contacts for a keyboard, in the middle of the long side that is below when it is held sideways.
+    for i in (-1, 0, 1):
+        s.left(dot("chrome", 0.9, 0, 0, 0.02, 20) + dot("well", 1.05, 0, 0, 0.015, 20), i * 3.4)
+    for put in (s.below, s.above):
+        for side in (-1, 1):
+            put(slot(22, 1.25, lip=0.08), side * 56)
+    s.below(slot(8.9, 2.9))
+    s.add(dot("iris", 1.4, w / 2 - edge[0] - 1.6, 0, 0.35, 24) + dot("coat", 0.55, w / 2 - edge[0] - 1.6, 0, 0.4, 16))
+    # The notch as seen sideways: wide along the side, and as deep into the screen as the camera needs.
+    shape = {"size": [w, h, d], "edge": edge, "corner": s.corner, "round": [3.4, 3.4], "rim": 0.95, "cut": [15.0, 3.6, 1.8], "aside": True}
+    return shape, [(FLAT, s.parts)]
+
+
 class Half(Slab):
     """One half of a folding phone that lies open, drawn like a phone of its own and then moved beside the hinge."""
 
@@ -510,6 +540,7 @@ DEVICES = {
     "ipad-11": ipad_base,
     "ipad-mini": ipad_mini,
     "android-tablet": tablet,
+    "tablet-ultra": tablet_ultra,
     "iphone-duo": duo,
     "android-fold": fold,
 }

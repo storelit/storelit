@@ -15,6 +15,11 @@ export interface DeviceShape {
    * how far that is to the right of the screen's middle.
    */
   cut?: readonly [number, number, number, number?]
+  /**
+   * The cut is in the middle of the right side, as on a tablet whose camera is above its screen when it is held
+   * sideways. Its measures are then as seen that way.
+   */
+  aside?: boolean
   /** Radius of the corners at the hinge, on the left of a folding phone that is shut: of its body and of its screen. */
   hinge?: readonly [number, number]
   /** How far in front of its inner glass a folding phone turns, and how far the bar at its hinge sticks out when shut. */
@@ -52,6 +57,15 @@ export const SHAPES = {
   'ipad-11': { size: [179.5, 248.6, 7.0], edge: [10.86, 10.77, 10.77], corner: 13.0, rim: 0.95 },
   'ipad-mini': { size: [132.6, 195.3, 5.4], edge: [7.4, 7.43, 7.43], corner: 10.0, rim: 0.9 },
   'android-tablet': { size: [187.8, 289.5, 5.3], edge: [8.97, 9.02, 9.02], corner: 9.6, round: [3.4, 3.4], rim: 0.95 },
+  'tablet-ultra': {
+    size: [208.5, 326.3, 5.1],
+    edge: [6.3, 6.27, 6.27],
+    corner: 10.5,
+    round: [3.4, 3.4],
+    rim: 0.95,
+    cut: [15.0, 3.6, 1.8],
+    aside: true,
+  },
   'iphone-duo': {
     size: [82.3, 117.8, 11.3],
     edge: [2.55, 2.74, 2.74],

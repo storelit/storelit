@@ -156,6 +156,11 @@ export interface DeviceShape {{
    * how far that is to the right of the screen's middle.
    */
   cut?: readonly [number, number, number, number?]
+  /**
+   * The cut is in the middle of the right side, as on a tablet whose camera is above its screen when it is held
+   * sideways. Its measures are then as seen that way.
+   */
+  aside?: boolean
   /** Radius of the corners at the hinge, on the left of a folding phone that is shut: of its body and of its screen. */
   hinge?: readonly [number, number]
   /** How far in front of its inner glass a folding phone turns, and how far the bar at its hinge sticks out when shut. */

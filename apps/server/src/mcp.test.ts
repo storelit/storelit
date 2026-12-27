@@ -182,7 +182,7 @@ describe('the tools', () => {
     })
     expect(await of({ what: 'devices' }, 'ipad')).toMatchObject({
       captures: '2064×2752',
-      shares: ['samsung-tab', 'ipad-11', 'ipad-mini'],
+      shares: ['samsung-tab', 'samsung-tab-ultra', 'ipad-11', 'ipad-mini'],
     })
     const { data: made } = await call('create', { name: 'Kinds', type: ['android'] })
     const set = (kits: object) => call('set', { project: made.id, change: { kits } })

@@ -651,9 +651,11 @@ export function buildSolid(
   if (s.whole && !framed) {
     add(plate(w, h, screenAt.radius, screenAt.below), shineOf(), on(7))
   }
-  // Beside these a Mac has its menu bar. On a phone only an upright capture has a status bar with room for them.
-  if (shape?.cut && look.cut && (strip || s.h > s.w * 1.5)) {
-    const k = s.w / shape.size[0]
+  // Beside these a Mac has its menu bar. On a phone only an upright capture has a status bar with room for them, and on a
+  // tablet with its camera in a long side only a capture held sideways.
+  const sideways = s.w > s.h
+  if (shape?.cut && look.cut && (shape.aside ? sideways : strip || s.h > s.w * 1.5)) {
+    const k = (shape.aside ? s.h : s.w) / shape.size[0]
     const [wide, high, below] = shape.cut.map((v) => (v ?? 0) * k) as [number, number, number]
     const middle = y + h / 2 - below
     const place = (o: THREE.Mesh) => o.position.set(0, middle, z + 5 * step)

@@ -51,6 +51,7 @@ exports[`mockups have the devices they had 1`] = `
   "monitor": "9db65ff7e06c2000",
   "phone": "2c43f2b9fbb0f437",
   "samsung-base": "855b406d64de5621",
+  "tablet-ultra": "87d85a2bfcadee95",
   "window": "7ec54cd3ab9088b6",
 }
 `;
