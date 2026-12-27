@@ -1,7 +1,7 @@
 /** Tablets of every size where a film or scene has room for one. Measured, as pictures of them cannot be drawn here. */
 import { choicesAt } from '@storelit/core'
 import { allFilms, type Film, FORMAT_IDS, PICTURES, scenes } from '@storelit/films'
-import { DEVICE_IDS, familyOf, shapeOf } from '@storelit/schema'
+import { DEVICE_IDS, familyOf, isHidden, shapeOf } from '@storelit/schema'
 import { expect, it, vi } from 'vitest'
 import { modelsFromDisk } from '../../../scripts/models/read'
 import { frontOf } from './devices'
@@ -38,21 +38,27 @@ it('are as large beside each other as they really are, and the 13-inch iPad and 
   expect(short('ipad-mini') / short('ipad')).toBeCloseTo(132.6 / 215.5)
 })
 
-it('touch, float or hide nothing in any place that takes a tablet, no more than the 13-inch iPad does there', () => {
-  const wrong: string[] = []
-  let places = 0
-  for (const film of [...scenes, ...allFilms])
-    for (const place of film.devices) {
-      if (!choicesAt(place).some((id) => familyOf(id) === 'tablet')) continue
-      places++
-      const shown = (device: string) =>
-        faults({ ...film, devices: film.devices.map((d) => (d === place ? { ...d, device } : d)) as Film['devices'] })
-          // How far it hangs or what it hides differs with its size, but whether it does is what counts.
-          .map((p) => p.replace(/\d+(\.\d+)?%?/g, '#'))
-      const usual = new Set(shown('ipad'))
-      for (const id of TABLETS)
-        for (const p of shown(id)) if (!usual.has(p)) wrong.push(`${film.id}, ${place.id}, ${id}: ${p}`)
-    }
-  expect(places).toBeGreaterThanOrEqual(8)
-  expect(wrong).toEqual([])
-}, 120_000)
+/** What each family is held against: the 13-inch iPad, and the Dell laptop that the Samsung one took over from (S6). */
+const BEFORE = { tablet: 'ipad', laptop: 'laptop' } as const
+it.each(Object.entries(BEFORE))(
+  '%s: touch, float or hide nothing in any place that takes one, no more than the one before did there',
+  (family, before) => {
+    const wrong: string[] = []
+    let places = 0
+    for (const film of [...scenes, ...allFilms])
+      for (const place of film.devices) {
+        if (!choicesAt(place).some((id) => familyOf(id) === family)) continue
+        places++
+        const shown = (device: string) =>
+          faults({ ...film, devices: film.devices.map((d) => (d === place ? { ...d, device } : d)) as Film['devices'] })
+            // How far it hangs or what it hides differs with its size, but whether it does is what counts.
+            .map((p) => p.replace(/\d+(\.\d+)?%?/g, '#'))
+        const usual = new Set(shown(before))
+        for (const id of DEVICE_IDS.filter((id) => familyOf(id) === family && !isHidden(id)))
+          for (const p of shown(id)) if (!usual.has(p)) wrong.push(`${film.id}, ${place.id}, ${id}: ${p}`)
+      }
+    expect(places).toBeGreaterThanOrEqual(8)
+    expect(wrong).toEqual([])
+  },
+  300_000,
+)

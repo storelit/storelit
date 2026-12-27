@@ -2,8 +2,8 @@
 
 exports[`films stand, move and are lit as they were 1`] = `
 {
-  "desk": "38f4d3557dc7316d cf2cad580daec4fe 450b44ee36e250a2",
-  "family": "1cb21dbc7c3f8bbd 24b36f7f121b6991 aa5cd05c45a67552",
+  "desk": "925faf11d762b1c8 1b1babfe8e2026ea 6d1352b124908a00",
+  "family": "a00d8752adc880cc 3f4e40066300cb71 f300f5ef3cf980a8",
   "fold-cascade": "98776930050a0805 4ef3d8e89dcdf1c3 5e3246262b1b27f4",
   "fold-cascade-open": "6d648653052a1c41 f4264f56f4ae6bdd ea072c0376ab3b5b",
   "fold-drift": "17c3d62ca7fb0c87 a85cf8a1fbcc08b3 c44d66a416bf2c55",
@@ -17,9 +17,9 @@ exports[`films stand, move and are lit as they were 1`] = `
   "fold-terraces-open": "7091bb0cec4c8143 2aa87fc7a6915ac1 6bb2e35a535c8fc9",
   "glide": "4f94a85f7bdff6e5 e167f9b68bc7a028 ef0372b1103ff295",
   "hero": "2279fe62b87c3775 c42e32f1ada8d819 82f6430f2d90c565",
-  "pair": "742a5b9bfc87237c 790decc2fbfd683c 9851ee18e67a9fa4",
+  "pair": "0d1468f044d09a00 8d93ec5210bb668d 8952e83ec9c7fa26",
   "steps": "f9b1bd8eec225ab1 f5937462a250b0d3 cb8ce8d39377e2c9",
-  "studio": "cdbc3c55e64872d0 fb2f6f0197417509 f6a73b7a07db9de3",
+  "studio": "8b90e1fac9ccd855 ca5d848d67dc387a a996b608aa2c58c0",
   "tablet": "41619a95d7fe394b 75f94b19a98a7833 7155ed6918a73a97",
   "trio": "ef39cd04a45ba034 a8c3b799c959f7f8 2daa64209a3e68bd",
   "turntable": "0da2b1cad2b00898 5cb95fc7e1a5a72b a247f79a345d1d68",
@@ -34,6 +34,7 @@ exports[`mockups have the devices they had 1`] = `
   "android-round": "7d08154dc3ea4337",
   "android-square": "dfabbceb556e7bfa",
   "android-tablet": "f830f8aeb392eee3",
+  "galaxy-book": "b1d378a1d9d540e3",
   "imac": "b00f2a701974b3f0",
   "ipad": "677726bf2cb5e456",
   "ipad-11": "ca6725f3d3cf4f4a",
@@ -47,10 +48,13 @@ exports[`mockups have the devices they had 1`] = `
   "laptop": "90aa6a861778d746",
   "laptop-dark": "2bc31f705ed19a2a",
   "macbook-air": "f288867b6794f0d9",
+  "macbook-neo": "1934a46f0661495e",
   "macbook-pro": "a7e79b58081e732e",
   "monitor": "9db65ff7e06c2000",
   "phone": "2c43f2b9fbb0f437",
   "samsung-base": "855b406d64de5621",
+  "surface-laptop": "86675f29b0ef6b5d",
+  "surface-pro": "baebdeb62b767685",
   "window": "7ec54cd3ab9088b6",
 }
 `;

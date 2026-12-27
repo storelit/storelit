@@ -12,7 +12,7 @@
   { "id": "slab", "shape": "box", "size": [1.6, 4.2, 0.5], "at": [3.6, 0, -2.4], "yaw": -18, "color": "accent" }
  ],
  "devices": [
-  { "id": "laptop", "device": "laptop", "slot": "desktop.1", "place": { "y": 1.95, "z": -1.2, "pitch": 20 } },
+  { "id": "laptop", "device": "galaxy-book", "slot": "desktop.1", "place": { "y": 1.95, "z": -1.2, "pitch": 20 } },
   { "id": "tablet", "device": "android-tablet", "slot": "tablet.2", "place": { "x": -1.2, "z": 2, "yaw": 8, "pitch": 6 } },
   { "id": "phone", "device": "android-round", "slot": "phone.1", "place": { "x": 1.35, "y": 0.35, "z": 2.4, "yaw": -8, "pitch": 5 } }
  ],

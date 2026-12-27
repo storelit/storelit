@@ -112,9 +112,12 @@
   "chrome-extension"
  ],
  "devices": [
-  "laptop",
-  "laptop-dark",
+  "galaxy-book",
+  "surface-laptop",
+  "surface-pro",
   "monitor",
-  "window"
+  "window",
+  "laptop",
+  "laptop-dark"
  ]
 }

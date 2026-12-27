@@ -30,7 +30,7 @@
   "devices": [
     {
       "id": "laptop",
-      "device": "laptop",
+      "device": "galaxy-book",
       "slot": "desktop.1",
       "place": {
         "y": 1.5,

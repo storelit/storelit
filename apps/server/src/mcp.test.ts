@@ -170,7 +170,7 @@ describe('the tools', () => {
       kind: 'simple',
       for: ['google-pixel', 'samsung-ultra', 'samsung-base', 'iphone-pro', 'iphone', 'iphone-air', 'iphone-notch'],
     })
-    expect((await of(mockups, 'every-screen')).for).toEqual(expect.arrayContaining(['iphone', 'ipad', 'dell-xps']))
+    expect((await of(mockups, 'every-screen')).for).toEqual(expect.arrayContaining(['iphone', 'ipad', 'samsung-book']))
     expect(await of(mockups, 'fold-night-open')).toMatchObject({
       kind: 'realistic',
       for: ['apple-duo', 'samsung-fold'],

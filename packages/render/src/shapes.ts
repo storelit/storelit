@@ -95,6 +95,10 @@ export const SHAPES = {
   'macbook-air': { size: [304.1, 212.4, 3.6], edge: [6.91, 6.91, 16.8], round: [5.6, 0.0], cut: [36.0, 6.9, 3.45] },
   laptop: { size: [309.5, 209.7, 4.4], edge: [3.98, 5.8, 15.44] },
   'laptop-dark': { size: [355.0, 248.0, 4.2], edge: [5.21, 8.0, 24.63] },
+  'galaxy-book': { size: [314.2, 214.0, 4.0], edge: [6.33, 6.6, 18.93] },
+  'macbook-neo': { size: [297.5, 204.0, 4.0], edge: [9.11, 10.0, 19.33], round: [5.0, 0.0] },
+  'surface-laptop': { size: [301.0, 218.0, 4.6], edge: [4.92, 7.4, 16.5] },
+  'surface-pro': { size: [287.0, 209.0, 9.3], edge: [6.51, 13.17, 13.18], corner: 8.5 },
   imac: { size: [547.0, 374.8, 11.5], edge: [12.51, 12.8, 68.39] },
   monitor: { size: [612.1, 355.6, 61.0], edge: [7.68, 7.68, 12.26] },
 } as const satisfies Record<string, DeviceShape>

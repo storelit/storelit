@@ -19,7 +19,8 @@
   "devices": [
     {
       "id": "laptop",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "also": ["imac", "monitor"],
       "slot": "desktop.1",
       "place": {

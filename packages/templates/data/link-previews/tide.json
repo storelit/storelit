@@ -61,7 +61,7 @@
       "w": 0.48,
       "h": 0.76,
       "frame": "window",
-      "device": "laptop",
+      "device": "galaxy-book",
       "pose": {
        "yaw": -28,
        "pitch": -16,
@@ -160,7 +160,7 @@
       "w": 0.48,
       "h": 0.76,
       "frame": "window",
-      "device": "laptop",
+      "device": "galaxy-book",
       "pose": {
        "yaw": -28,
        "pitch": -16,
@@ -297,7 +297,7 @@
       "w": 0.92,
       "h": 0.5,
       "frame": "window",
-      "device": "laptop",
+      "device": "galaxy-book",
       "pose": {
        "yaw": -28,
        "pitch": -16,
