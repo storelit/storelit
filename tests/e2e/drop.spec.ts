@@ -69,6 +69,10 @@ const signs = (canvas: Locator) =>
 
 test('a file dropped on a slide is added and shown there, and one undo takes both back', async ({ page }) => {
   await start(page, 'Dropped', ['Android app'])
+  // One without a photograph, where nothing else has the colour of the sign. Opened anew, so that there is nothing to undo.
+  await page.getByRole('button', { name: 'Field Notes' }).click()
+  await saved(page)
+  await page.reload()
   const files = await fromOutside(page)
   const third = slide(page, 3)
   // A blank screen asks for a file, and stands out as it will look.

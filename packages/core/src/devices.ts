@@ -9,6 +9,7 @@ import {
   devicesOfSize,
   emptyOn,
   familyOf,
+  isCapture,
   isFolding,
   isHidden,
   isWindow,
@@ -182,7 +183,7 @@ export function capturesToPick(product: Product, all: readonly Asset[], place: S
           : 1
   return all.filter((a) => mayBeOn(a, place)).sort((a, b) => far(a) - far(b))
 }
-const capturesIn = (product: Product) => product.assets.filter((a) => a.kind !== 'logo')
+const capturesIn = (product: Product) => product.assets.filter(isCapture)
 /** The captures of one device, for a page about it. */
 export const capturesOf = (product: Product, device: DeviceId) => ownOn(product, device, capturesIn(product))
 /** The captures of another device that one without any shows by itself. */
@@ -235,11 +236,11 @@ export const canCome = ({ platform, width, height }: Asset, shape: Shape, device
  * the same size, to the device it was brought `to`, or to the usual one of its kind. Anyone can change it.
  */
 export function withItsDevice(product: Product, asset: Asset, to?: DeviceId): Asset {
-  if (asset.kind === 'logo' || asset.device) return asset
+  if (!isCapture(asset) || asset.device) return asset
   const shape = shapeOfAsset(product, asset)
   const alike = product.assets.filter(
     (a) =>
-      a.kind !== 'logo' &&
+      isCapture(a) &&
       a.width === asset.width &&
       a.height === asset.height &&
       a.platform === asset.platform &&

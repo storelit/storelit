@@ -41,6 +41,7 @@ import {
   FilmDocument,
   type Fit,
   hingeOf,
+  isCapture,
   LayerEdit,
   OPENS,
   type Product,
@@ -274,11 +275,7 @@ export function filmCandidates(product: Product, film: Film, doc: FilmDocument, 
   return still ? [...shots, ...moving] : [...moving, ...shots]
 }
 function fitting(product: Product, film: Film, doc: FilmDocument, slot: string, place = placeOfSlot(film, doc, slot)) {
-  return capturesOn(
-    product,
-    product.assets.filter((a) => a.kind !== 'logo'),
-    place,
-  )
+  return capturesOn(product, product.assets.filter(isCapture), place)
 }
 function mediaFor(product: Product, film: Film, doc: FilmDocument, slot: string): Asset | undefined {
   const chosen = choiceOn(film, doc, slot)

@@ -23,9 +23,9 @@ import {
   withWordsForAll,
 } from '@storelit/core'
 import { type Artifact, kitById, MOCKUPS } from '@storelit/kits'
-import { type KitDocument, type LayerEdit, NO_EDIT, SIDES } from '@storelit/schema'
+import { isCapture, type KitDocument, type LayerEdit, NO_EDIT, SIDES } from '@storelit/schema'
 import { FONT_IDS, FONTS, fontId, type Layer, type Template, templatesFor } from '@storelit/templates'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { Canvas, type Selected, type Spot } from './Canvas'
 import { type Aim, type Pointed, useDrops } from './Drop'
@@ -47,8 +47,17 @@ import { shown } from './view'
 const sample = (p: Plan) =>
   p.artifacts.find((a) => a.artifact.role === 'screenshot' || a.artifact.role === 'mockup')?.scenes ?? []
 
+const LAYER_NAMES: Record<Layer['type'], string> = {
+  text: 'Text',
+  screen: 'Screenshot',
+  logo: 'Logo',
+  shape: 'Shape',
+  set: 'Set',
+  thing: 'Object',
+  art: 'Your art',
+}
 const layerName = (l: Layer) =>
-  l.type === 'text' ? 'Text' : l.type === 'screen' ? 'Screenshot' : l.type === 'logo' ? 'Logo' : 'Shape'
+  l.type === 'art' && l.on ? 'Piece' : l.type === 'set' && l.part === 'front' ? 'Set, in front' : LAYER_NAMES[l.type]
 
 /** One slide's number, or the first and last of a picture that runs over several. */
 const numbersOf = ({ frames }: PlannedScene) =>
@@ -78,6 +87,8 @@ export function Workspace({ kitId, open, preset }: { kitId: string; open?: Open;
   const [sight, setSight] = useState<{ zoom: number; keys: string[] }>({ zoom: 1, keys: [] })
   /** The words being typed on the canvas. */
   const [writing, setWriting] = useState<Selected | null>(null)
+  // What is written is left out of the drawing, but only once it was drawn: the field takes its look from there.
+  const [replaced, setReplaced] = useState<Selected | null>(null)
   const [dragged, setDragged] = useState('')
   const [picked, setSelected] = useState<Selected>({
     key: '',
@@ -120,7 +131,7 @@ export function Workspace({ kitId, open, preset }: { kitId: string; open?: Open;
         return {
           key: s.job.key,
           // While words are typed, the field on the canvas stands in for them.
-          job: writing?.key === s.job.key ? { ...s.job, hidden: [...s.job.hidden, writing.layer] } : s.job,
+          job: replaced?.key === s.job.key ? { ...s.job, hidden: [...s.job.hidden, replaced.layer] } : s.job,
           width: Math.min(a.artifact.size.width, Math.round(shown(a.artifact) * zoom)),
         }
       }),
@@ -134,6 +145,10 @@ export function Workspace({ kitId, open, preset }: { kitId: string; open?: Open;
     ),
   ]
   const { drawn, waits, lastMs, busy: drawing } = usePreviews(wanted)
+  useEffect(() => {
+    if (!writing) setReplaced(null)
+    else if (drawn[writing.key]?.report.layers.some((l) => l.id === writing.layer && l.words)) setReplaced(writing)
+  }, [writing, drawn])
 
   const all = planned?.artifacts.flatMap((a) => a.scenes.map((s) => ({ ...s, artifact: a.artifact }))) ?? []
   // What is selected in one canvas of a mockup is so in the others, as all have the same layers.
@@ -289,7 +304,7 @@ export function Workspace({ kitId, open, preset }: { kitId: string; open?: Open;
   }
   const ownWords = all.some((s) => Object.keys(s.captions).some((key) => doc.texts[key]?.trim()))
   const allowed = product.assets.filter((a) => allowedOn(kit, product, a))
-  const captures = allowed.filter((a) => a.kind !== 'logo')
+  const captures = allowed.filter(isCapture)
   /** The hinges of a mockup by the names of its phones. Every size of the picture has the same ones. */
   const hinges: Record<string, Hinged> = Object.assign({}, ...all.map((s) => s.hinges).reverse())
   /** What a mockup's device shows, or a folding phone on each of its screens. */

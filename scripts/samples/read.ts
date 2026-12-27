@@ -5,6 +5,8 @@ import type { Asset, KitDocument, Product } from '../../packages/schema/src/inde
 
 const ROOT = 'fixtures/samples'
 const FOLDING = 'fixtures/folding'
+/** Not beside the captures: a folder of those is added to a project as it is. */
+const PIECES = 'fixtures/pieces'
 
 interface Listing {
   name: string
@@ -12,6 +14,8 @@ interface Listing {
   types: string[]
   brand: { primary: string; accent: string }
   files: string[]
+  /** Parts of the interface: which capture each is from and where it is there, as fractions of it. */
+  pieces: { file: string; from: string; at: [number, number, number, number] }[]
   texts: { headline: string; subline: string }[]
 }
 
@@ -39,6 +43,27 @@ export function readSample(id: string, { folding = false } = {}) {
     }
     return { asset, path, data }
   })
+  for (const { file: name, from, at } of listing.pieces) {
+    const path = `${PIECES}/${id}/${name}`
+    const data = readFileSync(path)
+    const [width, height] = [data.readUInt32BE(16), data.readUInt32BE(20)]
+    const hash = createHash('sha256').update(data).digest('hex')
+    const orientation = width > height ? 'landscape' : height > width ? 'portrait' : 'square'
+    const asset: Asset = {
+      id: name.replace('.png', ''),
+      kind: 'art',
+      orientation,
+      hash,
+      file: `${hash}.png`,
+      name,
+      mime: 'image/png',
+      width,
+      height,
+      from,
+      at,
+    }
+    files.push({ asset, path, data })
+  }
   const texts: Record<string, string> = {}
   listing.texts.forEach(({ headline, subline }, i) => {
     texts[`head.${i + 1}`] = headline

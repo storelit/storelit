@@ -120,7 +120,7 @@ pnpm start:web    # build the web version and serve it at http://127.0.0.1:4180/
 
 A release is that file on GitHub, under the tag `v<version>`. The version is in `package.json` and in `skills/storelit/SKILL.md`; a
 test keeps them equal. Publish the release first and push to `main` after it: `npx skills` reads `main`, and the skill
-there asks for the release it names. How to add kits, templates, scenes, films and fonts: [docs/extending.md](docs/extending.md).
+there asks for the release it names. How to add kits, designs, templates, films and fonts: [docs/extending.md](docs/extending.md).
 
 The web version is the same code: `vite build --mode web` takes `x.web.ts` where there is one beside `x.ts`. A push does not publish
 it. `gh workflow run pages.yml` does, from `main`, or with `-f from=v<version>` from a release. Projects belong to the address, so
@@ -150,7 +150,7 @@ graphics card, so run `pnpm check` on your own computer before a merge.
 
 ## Status
 
-`PLAN.md` section 0 has every milestone. There are eleven kits with 8 to 18 templates each, 30 mockups, 14 of
+`PLAN.md` section 0 has every milestone. There are eleven kits with 19 to 29 templates each, 30 mockups, 14 of
 them realistic, six promo films, 17 films without words, and a command line with a skill and an MCP server for agents.
 
 - Approved by eye: the mockups, traced light, and the styles Press, Cutout, Ledger, Signal, Toybox, Horizon, Arcade and

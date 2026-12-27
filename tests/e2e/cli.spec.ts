@@ -308,6 +308,58 @@ test('screens have smooth round corners', async () => {
   expect(smoothRows(readFileSync(first))).toBeGreaterThan(5)
 })
 
+test('a card is cut off a capture with its own round corners, also where a ring lies round it', async () => {
+  await json('create', 'Cut', '--type', 'ios')
+  await json('add', 'Cut', 'fixtures/samples/halfpace')
+  const plain = await json('cut', 'Cut', 'phone-1-today.png', '66,1492,1188,378')
+  // The chosen week has an orange line round it. Written as Android's tool prints a place.
+  const ringed = await json('cut', 'Cut', 'phone-4-plan.png', '[66,460][1254,862]')
+  // A part without corners of its own stays square, though its colour goes on for a while from there.
+  const square = await json('cut', 'Cut', 'phone-1-today.png', '160,1640,400,300', '--name', 'part')
+  expect(square.made[0].round).toBe(0)
+  const { files, folder } = await json('show', 'Cut')
+  const own = files.filter((f: { kind: string }) => f.kind === 'art')
+  expect(own.map((f: { name: string }) => f.name)).toEqual([
+    'phone-1-today-piece-1.png',
+    'phone-4-plan-piece-1.png',
+    'part.png',
+  ])
+  expect(own[0].screen).toBeUndefined()
+  for (const { made } of [plain, ringed]) {
+    expect(made).toHaveLength(1)
+    // Drawn with 24 on a screen with 3 pixels for each.
+    expect(Math.abs(made[0].round - 72)).toBeLessThan(9)
+  }
+  const { assets } = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
+  const { file } = assets.find((f: { name: string }) => f.name === 'phone-4-plan-piece-1.png')
+  // The answer says where it is, so that an agent can look at it.
+  expect(ringed.made[0].file).toBe(join(folder, 'assets', file))
+  const { data, width } = decodePng(readFileSync(join(folder, 'assets', file)))
+  let seen = 0
+  for (let y = 0; y < 70; y++)
+    for (let x = 0; x < 70; x++) {
+      const [r, , b, a] = data.subarray((y * width + x) * 4)
+      if (a! < 255) continue
+      seen++
+      expect(r! - b!, `orange at ${x}, ${y}`).toBeLessThan(40)
+    }
+  expect(seen).toBeGreaterThan(2000)
+  // A design of one's own is a template of every kit. Until it is chosen the first one is used, and that is said.
+  const design = join(work, 'design.json')
+  const theme = { ground: '#f3efe6', ink: '#1a1d21', accent: '#ff6a2b', alt: '#b9d36c', font: 'nunito' }
+  writeFileSync(design, JSON.stringify({ id: 'my-run', name: 'Run', theme, tall: ['stand', 'lift'], wide: ['left'] }))
+  expect((await storelit(['template', 'save', design])).out).toContain('"template":"my-run"')
+  expect((await storelit(['check', 'Cut', 'app-store'])).out).toContain(
+    'template dunes (the first one, as none was chosen)',
+  )
+  await json('set', 'Cut', '{"kits":{"app-store":{"template":"my-run"}}}')
+  const [now] = await json('check', 'Cut', 'app-store')
+  expect([now.template, now.unchosen]).toEqual(['my-run', undefined])
+  // And a template shows it.
+  const { out } = await storelit(['check', 'Cut', 'app-store', '--template', 'worktable'])
+  expect(out).toContain('phone-4-plan-piece-1.png')
+})
+
 test('one frame is tried in the quality of the export, which the project can keep', async () => {
   await json('create', 'Fine', '--type', 'android')
   await json('add', 'Fine', 'fixtures/samples/loam/phone-1-today.png')

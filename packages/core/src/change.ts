@@ -21,6 +21,7 @@ import { type Artifact, type Kit, kitById, kits, MOCKUPS, productTypes } from '@
 import {
   type Asset,
   anglesOf,
+  contrast,
   DEVICE_IDS,
   DEVICE_NAMES,
   DEVICES,
@@ -31,7 +32,9 @@ import {
   Fold,
   foldingOf,
   foldOf,
+  hexToRgb,
   hingeOf,
+  isCapture,
   isFolding,
   type KitDocument,
   LayerEdit,
@@ -45,7 +48,16 @@ import {
   shapeOf,
   sideAt,
 } from '@storelit/schema'
-import { type Layer, type Scene, type Template, TemplateSchema, Theme, templatesFor } from '@storelit/templates'
+import {
+  Design,
+  type Layer,
+  type Scene,
+  type Template,
+  TemplateSchema,
+  Theme,
+  templateFrom,
+  templatesFor,
+} from '@storelit/templates'
 import { FONT_IDS } from '@storelit/templates/fonts'
 import { z } from 'zod'
 import {
@@ -70,6 +82,7 @@ import {
   withAngles,
   withChosen,
 } from './address'
+import { pieceSlot } from './art'
 import { withAssetAt, withDevice, withFit, withLogo, withoutAsset, withScreenKind } from './assets'
 import {
   choicesFor,
@@ -93,7 +106,7 @@ import {
   type Standing3d,
   unfitOn,
 } from './devices'
-import { editedLayer } from './edit'
+import { colourOf, editedLayer } from './edit'
 import {
   choicesAt,
   type FilmChanges,
@@ -476,9 +489,8 @@ function changeKit(
         continue
       }
       for (const name of Object.keys(edit)) known('layer value', name, Object.keys(LayerEdit.shape), (k) => k)
-      const plated = layer.type === 'logo' && !!layer.plate
-      if (edit.color !== undefined && layer.type !== 'text' && layer.type !== 'shape' && !plated)
-        stop(`"${key}" has no colour of its own to change. Texts, shapes and the plate of a logo do.`)
+      if (edit.color !== undefined && colourOf(layer) === undefined)
+        stop(`"${key}" has no colour of its own to change. Texts, shapes, things and the plate of a logo do.`)
       if (
         (edit.stretchX !== undefined || edit.stretchY !== undefined) &&
         layer.type !== 'text' &&
@@ -1049,7 +1061,7 @@ export function describeAt(
   const at = laidOut(product, asked)
   const { kit, device, made } = at
   const there = inside(product, at)
-  const captures = there.assets.filter((a) => a.kind !== 'logo')
+  const captures = there.assets.filter(isCapture)
   const fits = (place: Standing3d) => capturesToPick(there, captures, place).map((a) => a.name)
   const head = {
     address: addressOf(asked),
@@ -1196,7 +1208,7 @@ export function describePlan(product: Product, planned: Plan) {
             ? 'a template that has them'
             : `a screenshot from ${sourceOf(artifact)}`,
         }),
-    pictures: scenes.map(({ job, frames }) => ({
+    pictures: scenes.map(({ job, frames, art }) => ({
       frames: frames.map((f) => ({
         id: f.id,
         file: f.file ?? null,
@@ -1212,6 +1224,8 @@ export function describePlan(product: Product, planned: Plan) {
                   `${job.key}/${l.id}`,
                   {
                     shows: nameOf(job.screens[l.id]),
+                    // Beside another one it may show what a picture of its own shows too.
+                    ...(l.optional ? { optional: true } : {}),
                     device: job.bare || l.frame === 'plain' ? null : l.pose ? publicId(deviceIn(l)) : `flat ${l.frame}`,
                     ...foldIn(job.bare || l.frame === 'plain' || !l.pose ? undefined : l.device, l.fold, !!job.swings),
                   },
@@ -1220,6 +1234,8 @@ export function describePlan(product: Product, planned: Plan) {
             : [],
         ),
       ),
+      // What the product has no file for is not drawn.
+      art: Object.fromEntries(Object.entries(art).map(([name, hash]) => [name, nameOf(hash)])),
       layers: job.scene.layers.map((l) => `${job.key}/${l.id}`),
     })),
   }))
@@ -1280,6 +1296,40 @@ export function readFilm(input: unknown): Film {
   ownId(read.data.id, 60)
   return read.data
 }
+/** A short text of a template says for which kit it is and has its pictures. A design has neither, as it is for all of them. */
+export const isDesign = (input: unknown): input is object =>
+  typeof input === 'object' && !!input && !('kit' in input) && !('artifacts' in input) && !('shots' in input)
+
+/** A design and the templates it gives, one for every kit, with what is worth a look before anything is drawn. */
+export function readDesign(input: unknown): { design: Design; templates: Template[]; notes: string[] } {
+  const read = Design.safeParse(input)
+  if (!read.success) return stop(problemsOf(read.error))
+  const design = read.data
+  ownId(design.id, 80)
+  // Shapes are only read with the layers they become.
+  const templates = kits.map((kit) => {
+    try {
+      return readTemplate(templateFrom(design, kit))
+    } catch (e) {
+      return stop(`For ${kit.id}: ${e instanceof z.ZodError ? problemsOf(e) : e instanceof Error ? e.message : e}`)
+    }
+  })
+  const { theme } = design
+  const hex = (c: string) => (c.startsWith('#') ? c : theme[c as 'ground' | 'ink' | 'accent' | 'alt'])
+  const under = [...new Set([...design.grounds, ...(usesCard(design) ? [design.card.color] : [])])]
+  const notes = under.flatMap((c) => {
+    const on = (words: string) => contrast(hexToRgb(words), hexToRgb(hex(c)))
+    const best = Math.max(on(theme.ink), on(theme.ground))
+    return best < 4.5
+      ? [
+          `Words on ${c} are hard to read: "ink" and "ground" both have a contrast below 4.5 with it (${best.toFixed(1)}).`,
+        ]
+      : []
+  })
+  return { design, templates, notes }
+}
+const usesCard = (d: Design) => [...d.tall, ...d.wide].some((s) => s === 'card' || s === 'tiles')
+
 /** A template written by hand or by an agent, read and held to its kit's rules. */
 export function readTemplate(input: unknown): Template {
   const read = TemplateSchema.safeParse(input)
@@ -1301,7 +1351,19 @@ export function readTemplate(input: unknown): Template {
       const layers = scene.layers.map((l) => l.id)
       const twice = layers.find((id, i) => layers.indexOf(id) !== i)
       if (twice) stop(`${at}: two layers are called "${twice}".`)
+      const screens = scene.layers.filter((l) => l.type === 'screen')
       for (const l of scene.layers) {
+        if (l.type === 'art') {
+          const slot = pieceSlot(l.art)
+          if (slot && !screens.some((s) => s.slot === slot))
+            stop(`${at}/${l.id}: "${l.art}" is cut from the capture in "${slot}", which no screen of this scene shows.`)
+          if (l.on !== undefined && !screens.some((s) => s.id === l.on))
+            stop(
+              `${at}/${l.id}: "on" is the id of a screen of this scene. ${screens.length ? `There are: ${screens.map((s) => s.id).join(', ')}` : 'It has none'}.`,
+            )
+          if (l.on !== undefined && !slot)
+            stop(`${at}/${l.id}: only a piece of a capture, as in "piece.1", can be "on" a screen.`)
+        }
         if (l.type !== 'screen') continue
         if (artifact.forbid.includes('device') && (l.frame !== 'plain' || l.pose || l.device))
           stop(`${at}/${l.id}: ${kit.name} does not allow devices here. Use "frame": "plain".`)

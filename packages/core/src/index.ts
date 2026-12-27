@@ -16,6 +16,7 @@ import {
   type LayerEdit,
   NO_EDIT,
   type Product,
+  plainWords,
   type Shape,
   type Side,
   shapeOf,
@@ -24,6 +25,7 @@ import {
 } from '@storelit/schema'
 import { type Scene, type Template, type Theme, templatesFor } from '@storelit/templates'
 import { folderOf, stemOf } from './address'
+import { artFor } from './art'
 import {
   alikeIn3d,
   appleNote,
@@ -47,6 +49,7 @@ import { type Enlarged, enlargedOn, softNotes } from './soft'
 import { slotAbout, wordsAbout } from './words'
 
 export * from './address'
+export * from './art'
 export * from './assets'
 export * from './change'
 export * from './choose'
@@ -81,6 +84,10 @@ export interface SceneJob {
   screens: Record<string, string>
   /** Screen layer id to how its capture lies there, where someone said so. */
   fits?: Record<string, Fit>
+  /** The product's own material, by layer. */
+  art?: Record<string, string>
+  /** Of pieces that lie over their place on a screen: where that is on the capture, by layer. */
+  lifted?: Record<string, [number, number, number, number]>
   logo?: string
   /** Folding phones that open and close here, by layer, with the half whose size their place was made for. */
   swings?: Record<string, DeviceId>
@@ -110,6 +117,8 @@ export interface PlannedScene {
   frames: Frame[]
   /** Text key to the id of the capture it is about, which may carry the words for it. */
   captions: Record<string, string>
+  /** What its `art` layers ask for, and the hash of what is there. A layer without is left out of the job. */
+  art: Record<string, string | undefined>
   /** How far each folding phone of a mockup is open, and how far it can go. By layer. */
   hinges?: Record<string, Hinge>
   /** What is on the screen of each that is off. */
@@ -379,7 +388,7 @@ function wordsBeside(product: Product, doc: KitDocument, scenes: PlannedScene[])
       if (seen.has(slot) || seen.has(job.screens[id]!)) continue
       seen.add(slot).add(job.screens[id]!)
       const said = ['head.', 'sub.'].map((kind) => wordsAbout(doc, slot.replace('screen.', kind), about))
-      if (said.some((w) => w.trim())) told.push(said.filter((w) => w.trim()).join('\n   '))
+      if (said.some((w) => w.trim())) told.push(plainWords(said.filter((w) => w.trim()).join('\n   ')))
     }
   }
   return told
@@ -453,7 +462,24 @@ export function plan(product: Product, kit: Kit, template: Template, doc: KitDoc
         const asset = assetOn(layer)
         if (asset) captures.set(layer.slot, asset)
       }
-      for (const layer of scene.layers) {
+      // The product's own material. A place for some that it does not have is not there at all.
+      const pieces = scene.layers.flatMap((l) => {
+        const found = l.type === 'art' ? artFor(product, l.art, (slot) => captures.get(slot)) : undefined
+        return found ? [[l, found] as const] : []
+      })
+      const asked = scene.layers.flatMap((l) => (l.type === 'art' ? [l] : []))
+      const art = Object.fromEntries(asked.map((l) => [l.art, pieces.find(([p]) => p === l)?.[1].hash]))
+      // Nor is a second screen that there is no capture for.
+      const absent = (l: Scene['layers'][number]) =>
+        l.type === 'art' ? !pieces.some(([p]) => p === l) : l.type === 'screen' && !!l.optional && !captures.has(l.slot)
+      const without = scene.layers.filter((l) => !absent(l))
+      if (without.length < scene.layers.length) job.scene = { ...job.scene, layers: without }
+      if (pieces.length) {
+        job.art = Object.fromEntries(pieces.map(([l, a]) => [l.id, a.hash]))
+        const lifted = pieces.flatMap(([l, a]) => (l.type === 'art' && l.on && a.at ? [[l.id, a.at] as const] : []))
+        if (lifted.length) job.lifted = Object.fromEntries(lifted)
+      }
+      for (const layer of without) {
         if (hidden.includes(layer.id)) continue
         if (layer.type === 'text') {
           const about = captures.get(slotAbout(layer.text))
@@ -532,7 +558,7 @@ export function plan(product: Product, kit: Kit, template: Template, doc: KitDoc
           }
         }
       }
-      return { job, frames, captions, lent, ...(folds ? { hinges, behind } : {}) }
+      return { job, frames, captions, art, lent, ...(folds ? { hinges, behind } : {}) }
     })
     for (const issue of [
       ...validateCount(artifact, ready),
@@ -623,8 +649,8 @@ export function templateOf(product: Product, kit: Kit, mine: readonly Template[]
 
 /**
  * The product with a file added. A new version of a capture, known by its name, kind, platform and shape, takes the
- * place of the old one, so every kit, mockup and film that showed it shows the new one. Anything less certain is added
- * beside the others, for the device that `withItsDevice` finds.
+ * place of the old one and keeps its words, so every kit, mockup and film that showed it shows the new one. Anything less
+ * certain is added beside the others, for the device that `withItsDevice` finds.
  */
 export function withAsset(
   product: Product,
@@ -644,7 +670,8 @@ export function withAsset(
       a.name === asset.name &&
       a.kind === asset.kind &&
       a.platform === asset.platform &&
-      Math.abs(shape(a) / shape(asset) - 1) < 0.02,
+      // A drawing goes by its name alone. A piece stays at its place on the capture it was cut from.
+      ((a.kind === 'art' && !a.from) || Math.abs(shape(a) / shape(asset) - 1) < 0.02),
   )
   if (old.length !== 1) return { product: { ...product, assets: [...product.assets, asset] }, replaced: false }
   const [{ id }] = old as [Asset]
@@ -654,7 +681,14 @@ export function withAsset(
       assets: product.assets.map((a) => {
         if (a.id !== id) return a
         const { device: _, ...rest } = asset
-        return { ...rest, id, ...(a.device ? { device: a.device } : {}), ...(a.fit ? { fit: a.fit } : {}) }
+        return {
+          ...rest,
+          id,
+          ...(a.device ? { device: a.device } : {}),
+          ...(a.fit ? { fit: a.fit } : {}),
+          ...(a.headline ? { headline: a.headline } : {}),
+          ...(a.subline ? { subline: a.subline } : {}),
+        }
       }),
     },
     replaced: true,
