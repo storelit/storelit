@@ -23,6 +23,12 @@ export interface ProjectEntry {
   tagline?: string
   changed?: string
   cover?: Pick<Asset, 'file' | 'mime'>[]
+  /** The first picture of the cover is the product's logo. */
+  logo?: boolean
+  /** What kind of product it is, by the ids of the product types. */
+  types?: string[]
+  /** Screenshots and recordings. */
+  captures?: number
 }
 export interface Opened {
   product: Product
