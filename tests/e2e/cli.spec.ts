@@ -332,6 +332,8 @@ test('a card is cut off a capture with its own round corners, also where a ring 
   }
   const { assets } = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
   const { file } = assets.find((f: { name: string }) => f.name === 'phone-4-plan-piece-1.png')
+  // The answer says where it is, so that an agent can look at it.
+  expect(ringed.made[0].file).toBe(join(folder, 'assets', file))
   const { data, width } = decodePng(readFileSync(join(folder, 'assets', file)))
   let seen = 0
   for (let y = 0; y < 70; y++)

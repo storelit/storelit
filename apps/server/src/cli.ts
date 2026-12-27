@@ -709,7 +709,7 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       if (o.name && boxes.length > 1) stop('--name goes with one place at a time.')
       const page = await browser()
       const file = await readFile(join(folder, 'assets', capture.file))
-      const made: { name: string; layer: string; size: string; round: number }[] = []
+      const made: { name: string; layer: string; size: string; round: number; file: string }[] = []
       for (const box of boxes) {
         const { png, ...cut } = await page.ask<{
           png: string
@@ -750,8 +750,9 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
           layer: nth === 1 ? 'piece.<n>' : `piece.<n>.${nth}`,
           size: `${cut.width}×${cut.height}`,
           round: cut.round,
+          file: join(folder, 'assets', stored.file),
         })
-        step(`Cut ${name} (${cut.width}×${cut.height}, corners ${cut.round})`)
+        step(`Cut ${name} (${cut.width}×${cut.height}, corners ${cut.round}): ${join(folder, 'assets', stored.file)}`)
       }
       give(
         { made },
