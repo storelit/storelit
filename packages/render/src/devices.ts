@@ -6,7 +6,7 @@ const REAL = { phone: 0.74, tablet: 1.7, laptop: 3.2, monitor: 5.4, window: 4 }
 /** A folding phone, which is seen in two sizes, has its own. */
 const realOf = (id: DeviceId) => {
   const family = familyOf(id)
-  if (family !== 'cover' && family !== 'inner') return REAL[family]
+  if (family !== 'cover' && family !== 'inner') return REAL[family] * (recordOf(id).scale ?? 1)
   const { size } = shapeOfModel(id)!
   return Math.min(size[0], size[1]) / 100
 }

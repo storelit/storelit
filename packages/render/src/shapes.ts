@@ -49,6 +49,8 @@ export const SHAPES = {
   },
   'samsung-base': { size: [71.7, 149.6, 7.2], edge: [2.48, 2.49, 2.49], corner: 8.8, rim: 0.95, cut: [3.9, 3.9, 3.95] },
   ipad: { size: [215.5, 281.6, 5.1], edge: [8.46, 8.41, 8.41], corner: 14.2, rim: 0.95 },
+  'ipad-11': { size: [179.5, 248.6, 7.0], edge: [10.86, 10.77, 10.77], corner: 13.0, rim: 0.95 },
+  'ipad-mini': { size: [132.6, 195.3, 5.4], edge: [7.4, 7.43, 7.43], corner: 10.0, rim: 0.9 },
   'android-tablet': { size: [187.8, 289.5, 5.3], edge: [8.97, 9.02, 9.02], corner: 9.6, round: [3.4, 3.4], rim: 0.95 },
   'iphone-duo': {
     size: [82.3, 117.8, 11.3],

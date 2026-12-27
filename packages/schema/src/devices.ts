@@ -77,6 +77,11 @@ export interface DeviceRecord {
   opens?: string
   /** The 3D model it is drawn from, in `packages/render/models`. Both screens of a folding phone are in one. */
   drawing?: string
+  /**
+   * How large it stands beside the others of its family, where those really differ in size: as a part of the size they
+   * all had before. Only tablets have it. Phones and laptops are each shown the same size.
+   */
+  scale?: number
   /** In place of a model. */
   drawn?: DrawnShape
   /** What a template means by this word where it asks for no device. */
@@ -211,7 +216,7 @@ export const DEVICES = {
     name: 'Samsung Tab Style',
     of: 'android',
     family: 'tablet',
-    list: ['Tablets', 2],
+    list: ['Tablets', 4],
     usual: true,
     screen: [1752, 2800],
     takes: TABLETS,
@@ -229,6 +234,35 @@ export const DEVICES = {
     takes: TABLETS,
     drawing: 'ipad',
     look: { body: '#b9bcc1', glass: BLACK, metal: 0.6 },
+  },
+  // Tablets are as large beside the 13-inch iPad as they really are: the shorter sides are 179.5 and 215.5 mm.
+  'ipad-11': {
+    is: 'ipad-11',
+    name: 'Apple iPad 11 Style',
+    of: 'apple',
+    family: 'tablet',
+    list: ['Tablets', 2],
+    screen: [1640, 2360],
+    takes: TABLETS,
+    // The iPad Pro 11.
+    sizes: [[1668, 2420]],
+    scale: 179.5 / 215.5,
+    drawing: 'ipad-11',
+    look: { body: '#d5d7da', glass: BLACK, metal: 0.55 },
+  },
+  'ipad-mini': {
+    is: 'ipad-mini',
+    name: 'Apple iPad mini Style',
+    of: 'apple',
+    family: 'tablet',
+    list: ['Tablets', 3],
+    screen: [1512, 2316],
+    takes: TABLETS,
+    // The 8.3-inch iPad mini before it.
+    sizes: [[1488, 2266]],
+    scale: 132.6 / 215.5,
+    drawing: 'ipad-mini',
+    look: { body: '#e2ddd3', glass: BLACK, metal: 0.5 },
   },
   'iphone-duo': {
     is: 'apple-duo',

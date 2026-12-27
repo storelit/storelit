@@ -55,17 +55,28 @@ export const wholeOn = (width: number, height: number, on: Rect, strip = 0): Rec
 /** Where a capture goes on a device, and the part of that which is seen. Without `fit` its shape decides. */
 export function placeOn(width: number, height: number, on: Rect, strip = 0, fit?: Fit): { at: Rect; seen: Rect } {
   const room = roomOn(width, height, on, strip)
-  const part = width / height / (room.w / room.h)
-  const fills = fit ? fit === 'fill' : 1 - Math.min(part, 1 / part) <= TRIMS
+  const fills = fillsRoom(width, height, room, fit)
   const at = scaledTo(width, height, room, fills)
   return { at, seen: fills ? room : at }
+}
+function fillsRoom(width: number, height: number, room: Rect, fit?: Fit) {
+  const part = width / height / (room.w / room.h)
+  return fit ? fit === 'fill' : 1 - Math.min(part, 1 / part) <= TRIMS
 }
 
 /** The size of a canvas in the shape of a screen on which a capture keeps its own pixels, made smaller by `limit`. */
 export function canvasFor({ width, height, fit }: Picture, aspect: number, strip: number, limit = 1): [number, number] {
-  const { at } = placeOn(width, height, { x: 0, y: 0, w: aspect, h: 1 }, strip, fit)
+  const screen = { x: 0, y: 0, w: aspect, h: 1 }
+  const { at } = placeOn(width, height, screen, strip, fit)
   const by = (width / at.w) * limit
-  return [Math.round(aspect * by), Math.round(by)]
+  // Rounded to whole pixels, a shape close to the limit of trimming could come out on its other side, and the capture
+  // would lie otherwise in 3D than in a flat picture. So it is rounded the other way there.
+  const fills = fillsRoom(width, height, roomOn(width, height, screen, strip), fit)
+  const ways = [Math.round, Math.floor, Math.ceil]
+  const sizes = ways.flatMap((across) => ways.map((down) => [across(aspect * by), down(by)] as [number, number]))
+  const same = ([w, h]: [number, number]) =>
+    fillsRoom(width, height, roomOn(width, height, { x: 0, y: 0, w, h }, strip), fit) === fills
+  return sizes.find(same) ?? sizes[0]!
 }
 
 /** What an edge goes on in: itself, or one colour. `line` is one pixel thick. */

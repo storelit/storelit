@@ -333,6 +333,52 @@ def ipad():
     return {"size": [w, h, d], "edge": edge, "corner": s.corner, "rim": 0.95}, [(FLAT, s.parts)]
 
 
+def ipad_base():
+    """The 11-inch iPad, which the iPad Air 11 and iPad Pro 11 look like from the front. Its edges are flat, its one camera
+    stands on its own, and its front camera is on a long side, as on the 13-inch."""
+    w, h, d = 179.5, 248.6, 7.0
+    edge = screen_in(w, h, (1640, 2360), 264)
+    s = Slab(w, h, d, 13.0)
+    line = s.body((0.5, 0.45), (0.9, 0.9))
+    s.back(line, (), "body")
+    x, y = -w / 2, h / 2
+    s.behind(lens(5.2, 1.1, x + 12.0, y - 12.0, 0.8, 0.3, 0.6, deep=1.5))
+    s.behind(dot("dark", 0.5, x + 21.0, y - 12.0, 0.03))
+    # The top button holds Touch ID; the volume keys are on the right.
+    s.above(button(21.0, 2.4, 0.4), w / 2 - 24)
+    s.right(button(13.0, 2.4, 0.4), y - 28)
+    s.right(button(13.0, 2.4, 0.4), y - 43)
+    # Three contacts for a keyboard, in the middle of the left side.
+    for i in (-1, 0, 1):
+        s.left(dot("chrome", 0.9, 0, 0, 0.02, 20) + dot("well", 1.05, 0, 0, 0.015, 20), i * 3.2)
+    s.below(slot(8.9, 2.9))
+    for put in (s.below, s.above):
+        for side in (-1, 1):
+            for i in range(7):
+                put(dot("dark", 0.7, 0, 0, 0.02, 14), side * (30 + i * 2.6))
+    s.add(dot("iris", 1.5, w / 2 - edge[0] / 2, 0, 0.35, 24) + dot("coat", 0.6, w / 2 - edge[0] / 2, 0, 0.4, 16))
+    return {"size": [w, h, d], "edge": edge, "corner": s.corner, "rim": 0.95}, [(FLAT, s.parts)]
+
+
+def ipad_mini():
+    """The 8.5-inch iPad mini. Its sound comes through the screen, so it has no grilles. Where its keys sit is not in
+    Apple's specifications: they are on the upper edge, as on the mini before it."""
+    w, h, d = 132.6, 195.3, 5.4
+    edge = screen_in(w, h, (1512, 2316), 326)
+    s = Slab(w, h, d, 10.0)
+    line = s.body((0.5, 0.45), (0.8, 0.8))
+    s.back(line, (), "body")
+    x, y = -w / 2, h / 2
+    s.behind(lens(4.6, 1.0, x + 10.5, y - 10.5, 0.75, 0.3, 0.6, deep=1.4))
+    s.behind(flash(1.6, x + 10.5, y - 19.5) + dot("dark", 0.45, x + 18.5, y - 10.5, 0.03))
+    s.above(button(18.0, 2.2, 0.35), w / 2 - 20)
+    s.above(button(10.5, 2.2, 0.35), w / 2 - 40)
+    s.above(button(10.5, 2.2, 0.35), w / 2 - 53)
+    s.below(slot(8.6, 2.7))
+    s.add(dot("iris", 1.3, w / 2 - edge[0] / 2, 0, 0.35, 24) + dot("coat", 0.5, w / 2 - edge[0] / 2, 0, 0.4, 16))
+    return {"size": [w, h, d], "edge": edge, "corner": s.corner, "rim": 0.9}, [(FLAT, s.parts)]
+
+
 def tablet():
     w, h, d = 187.8, 289.5, 5.3
     edge = screen_in(w, h, (1752, 2800), 262)
@@ -461,6 +507,8 @@ DEVICES = {
     "android-square": galaxy,
     "samsung-base": galaxy_base,
     "ipad": ipad,
+    "ipad-11": ipad_base,
+    "ipad-mini": ipad_mini,
     "android-tablet": tablet,
     "iphone-duo": duo,
     "android-fold": fold,
