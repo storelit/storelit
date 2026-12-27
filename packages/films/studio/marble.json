@@ -22,7 +22,7 @@
     {
       "id": "phone",
       "device": "android-round",
-      "also": ["android-tablet", "ipad"],
+      "also": ["android-tablet", "ipad", "ipad-11", "ipad-mini"],
       "slot": "phone.1",
       "place": {
         "yaw": -18,
