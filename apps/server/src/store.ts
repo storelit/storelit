@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { CINEMATICS, type Film, FilmSchema, STUDIO } from '@storelit/films/schema'
 import { MOCKUPS } from '@storelit/kits'
-import { ASSET_NAME, newProduct, type Product, parseProduct } from '@storelit/schema'
+import { ASSET_NAME, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
 import { KIT_NAME, TEMPLATE_ID, type Template, TemplateSchema } from '@storelit/templates/schema'
 import { unzipSync } from 'fflate'
 
@@ -67,6 +67,11 @@ export interface Listed extends Entry {
   changed?: string
   /** A few pictures to know it by. */
   cover?: { file: string; mime: string }[]
+  /** The first of those is the logo. */
+  logo?: boolean
+  types?: string[]
+  /** Screenshots and recordings. */
+  captures?: number
 }
 
 export const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
@@ -228,7 +233,7 @@ export function createStore(home: string) {
       return Promise.all(
         (await entries()).map(async (e) => {
           try {
-            const { name, tagline, assets, brand } = await read(e.folder)
+            const { name, tagline, assets, brand, types } = await read(e.folder)
             const { mtime } = await stat(join(e.folder, 'project.json'))
             const logo = assets.filter((a) => a.id === brand.logoAssetId)
             const shots = assets.filter((a) => a.kind === 'screenshot')
@@ -239,6 +244,9 @@ export function createStore(home: string) {
               missing: false,
               changed: mtime.toISOString(),
               cover: [...logo, ...shots.slice(0, 4)].map(({ file, mime }) => ({ file, mime })),
+              logo: logo.length > 0,
+              types,
+              captures: assets.filter(isCapture).length,
             }
           } catch (error) {
             // Only a folder that is gone can be found elsewhere. Anything else is said as it is.

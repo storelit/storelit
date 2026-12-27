@@ -68,7 +68,15 @@ describe('projects', () => {
     expect(product).toMatchObject({ name: 'Trail', schemaVersion: SCHEMA_VERSION, revision: 1 })
     expect(await (await again.asset(file)).text()).toBe('first')
     expect(await again.list()).toEqual([
-      expect.objectContaining({ id, name: 'Trail', missing: false, cover: [{ file, mime: 'image/png' }] }),
+      expect.objectContaining({
+        id,
+        name: 'Trail',
+        missing: false,
+        cover: [{ file, mime: 'image/png' }],
+        logo: false,
+        types: ['android'],
+        captures: 1,
+      }),
     ])
   })
   it('need a name', async () => {
