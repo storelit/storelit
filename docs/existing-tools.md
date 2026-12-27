@@ -107,7 +107,7 @@ watermark or an account.
 Every export here is free, clean, full size and checked. Features, in rough order of value:
 
 1. Command line and skill (A1)
-2. Languages, one folder each
+2. Languages, one folder each (V1)
 3. Refreshing captures by file name (done)
 4. Films in 4K and at 60 frames a second (done)
 5. PNG sequences, WebM, transparent backgrounds
@@ -117,7 +117,7 @@ Every export here is free, clean, full size and checked. Features, in rough orde
 9. A brand kit with own font files, shared by projects
 10. Folders laid out for upload tools (uploading itself would break the local-only rule)
 11. A preview of the listing
-12. Variant sets for store tests
+12. Variant sets for store tests (V1 in `PLAN.md`, with languages)
 
 Main sources: screenhance.com/pricing, rotato.app/pricing, appscreens.com/pricing, screenshots.pro/pricing,
 previewed.app/pricing, previewed.app/plans, mockuuups.studio/pricing, butterkit.app/pricing, jitter.video/pricing, cap.so/pricing,
