@@ -45,7 +45,7 @@ describe.each(PHONES)('the hinge of %s', (shut, open) => {
         for (let i = 1; i < edges.length - 1; i += 2) long += edges[i]!.distanceTo(edges[i + 1]!)
         // A real one slips a little too. Nearly shut, 5 mm of the whole screen are lost in the fold. In millimetres, as the
         // narrower tall ones lose as much as the wide ones (S7). The halves of the Pixel Fold turn right at its glass, as
-        // it is hardly thicker shut than twice open, and it loses up to 6 mm; Harshal decides whether that is too much.
+        // it is hardly thicker shut than twice open, and it loses up to 6 mm, which Harshal accepted (2026-12-27).
         const most = shut === 'pixel-fold' ? [6.1, 4.3] : [5.65, 4.04]
         expect(Math.abs(long - BENDS * 2), `${angle}`).toBeLessThan(angle < 60 ? most[0]! : most[1]!)
       }
