@@ -63,7 +63,9 @@ it('show the notch of the Samsung Tab Ultra above a capture held sideways, and n
     )
     device.updateMatrixWorld(true)
     const black = (o: THREE.Object3D) =>
-      o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial && o.material.color.getHexString() === '050506'
+      o instanceof THREE.Mesh &&
+      o.material instanceof THREE.MeshBasicMaterial &&
+      o.material.color.getHexString() === '050506'
     const notch: THREE.Object3D[] = []
     device.traverse((o) => {
       if (black(o)) notch.push(o)
