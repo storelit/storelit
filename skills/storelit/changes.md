@@ -124,14 +124,16 @@ expensive: 10 to 30 degrees in a scene. After a cut start from another side. Loo
   `devices` do it one by one. A layer with `"pose": null` is drawn flat, without a device; `check` then says `flat`. `storelit list devices` shows them.
   Usually leave devices alone: each store kit starts with the ones that belong in it and refuses others, launch kits
   follow the platform a capture came from, and mockups and films the device it is for.
-- **In mockups and films a device shows only captures that are for it.** `captures.<file>.device` says which that is. It is read from the
-  size of the file, or is the usual device of its kind; `null` goes by the size again. `storelit list devices` has the size
-  of every screen (`captures`) and which devices go in the same places (`shares`). Devices with exactly the same proportions, and a browser window, take each other's only while they have none. A capture for another device is refused, and
-  `check` says what a device needs. Take captures in the right size (`capture.md`) rather than calling one something it is not.
+- **A screen takes every capture of about its shape**, whatever device it is from. In mockups and films a device shows its own captures first. Without any it shows those of the device of its kind that is closest, and `show` says whose.
+  `captures.<file>.device` says which device a capture is from. It is read from the size of the file, or is the usual device of its kind; `null` goes by the size again. `storelit list devices` has the size
+  of every screen (`captures`), the shapes it takes (`takes`) and which devices go in the same places (`shares`). A capture of another shape, such as a phone's on a tablet, is refused, and
+  `check` says what a device needs.
+- **Nothing is stretched.** A capture whose shape is within 5 percent of the screen's fills it, and the rest is trimmed. Otherwise all of it is shown, with bars in the colour of its edge.
+  `"captures": { "home.png": { "fit": "fill" } }` fills the screen always, `"whole"` always shows all of it, `null` leaves it to the shape.
 - **A mockup or film is made for devices of about the same size**: ordinary phones, tablets, laptops, monitor and iMac, or
   foldables. `storelit list templates mockups` and `storelit list films` say `for` which devices each one is, and its name in an `address`. Spacing, props
   and camera were made for those, so others are refused. To show another one, choose a mockup or film made for it.
-- A **folding phone** (`samsung-fold`, `apple-duo`) is one device with two screens and one hinge. Each screen shows captures of its own size only. In
+- A **folding phone** (`samsung-fold`, `apple-duo`) is one device with two screens and one hinge. Each screen shows captures of its own shape only. In
   mockups and films `fold` says how far it is open, from 0 (shut) to 180 (flat): up to 90 the outer screen is on, past 90 the inner one. Where a
   picture has several, each has its own `fold`, so one can stand open beside a shut one.
 - Most of these presets have two layouts, one for shut phones and a wider one that is used as soon as one phone is past 90. That goes by itself.

@@ -76,15 +76,15 @@ Screenshots in the 3D templates sit on solid devices. In a store kit, pick anoth
 the round cube handle to turn it freely (Shift moves in steps of 15°). Any phone or window in the other templates can be
 made solid the same way. A logo can become a tile too.
 
-**Every device is its own**, and in mockups and films it shows only screenshots that are for it. The size of a file says which device that is:
+**One set of screenshots fills every device of a kind.** In mockups and films a device shows its own first, and without any those of the closest device of its kind. The size of a file says which device it is from:
 1320×2868 is the iPhone Pro style, 2064×2752 the iPad style. A file of another size goes to the usual device of its kind, or
 to the one that is on show when you add it. **Device of …** below each file in **Assets** changes it, and lists the
-size of every screen. A device without screenshots says which size to bring. Two devices share screenshots only where
-their screens have exactly the same proportions, such as the two plain laptops, or the iMac style and the monitor. A browser window takes any computer's. A device that has some of its own shows those.
+size of every screen. A screen takes every screenshot of about its shape: a phone's goes on every phone, but not on a tablet.
+Where nothing fits, the device says which size to bring. Nothing is ever stretched: up to 5% off, a screenshot fills the screen and is trimmed; further off, all of it is shown with bars beside it. Below each file you can choose either for good.
 
 Many presets are shared by devices of about the same size: the ordinary phones, the two tablets, the four laptops, the monitor
 and the iMac. Spacing, props and camera were measured with each of them, and a device's page lists only what was. Foldables
-have their own. An iPhone with a notch and the plain phone are no longer offered; a project that has screenshots for one still
+have their own. The plain phone is no longer offered; a project that has screenshots for it still
 shows it, under "No longer offered".
 
 Each kit offers the devices that belong in it: iPhones and iPads for the App Store, Macs for the Mac App Store, Android

@@ -22,11 +22,11 @@ template), `mockups.md` (pictures of devices, from plain to photo-real), `films.
 storelit --version
 ```
 
-This guide is for version 0.2.0. If the command is missing, fails or prints a lower number, say in one line that you are installing
+This guide is for version 0.2.1. If the command is missing, fails or prints a lower number, say in one line that you are installing
 Storelit, and run:
 
 ```
-npm install -g --allow-remote=root https://github.com/storelit/storelit/releases/download/v0.2.0/storelit-0.2.0.tgz
+npm install -g --allow-remote=root https://github.com/storelit/storelit/releases/download/v0.2.1/storelit-0.2.1.tgz
 ```
 
 - `--allow-remote=root` is for this one command: from version 12 on, npm refuses a package from a web address without it.
@@ -96,7 +96,7 @@ storelit add Loam <folder with the captures and the logo>
 
 It reads what each file is. If it is wrong, add that file again with `--as logo`, `--as screenshot` or `--as recording`. A product with
 both an Android and an iOS app needs `--platform android` or `--platform ios` for its captures, in separate folders. `--device <id>` says which
-device they are for, such as `samsung-fold`, when their size does not: in mockups and films each device shows only its own.
+device they are for, such as `samsung-fold`, when their size does not. One set of phone captures fills every phone, so do not take one for each.
 
 ## 6. The look
 
