@@ -182,5 +182,16 @@
   "text": "Apple’s review rules want screenshots that show the app in use, and say nothing about device frames. Its marketing guidelines do not permit drawn or 3D Apple devices like these, and do not say whether they cover store screenshots. Switch device frames off to be on the safe side.",
   "source": "https://developer.apple.com/app-store/marketing/guidelines/",
   "checkedOn": "2026-12-23"
+ },
+ "languages": {
+  "text": "Apple asks for screenshots in each language of the markets the app is offered in.",
+  "source": "https://developer.apple.com/app-store/product-page/",
+  "checkedOn": "2026-12-27"
+ },
+ "tests": {
+  "variants": 3,
+  "text": "Product page optimization tests up to 3 treatments against the product page, in the languages chosen for the test. Custom product pages, up to 70, each take pictures of their own.",
+  "source": "https://developer.apple.com/videos/play/tech-talks/110349/",
+  "checkedOn": "2026-12-27"
  }
 }

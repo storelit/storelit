@@ -128,6 +128,7 @@ export async function exportKit(
   for (const note of plan.notes) output.push({ name: note.file, data: new Blob([note.text]) })
   for (const f of output) await api.writeExport(product.id, plan.folder, f.name, f.data)
   const files = output.map((f) => f.name)
-  if (kitId !== MOCKUPS.id) await api.finishExport(product.id, kitId, files)
+  // A language or a variant of a kit has a folder of its own below the kit's.
+  if (kitId !== MOCKUPS.id) await api.finishExport(product.id, plan.folder, files)
   return { folder, files, issues }
 }

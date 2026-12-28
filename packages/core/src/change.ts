@@ -140,6 +140,17 @@ import { changedQuality, kindOf, PRESET_IDS, qualityInWords, RESOLUTION_IDS, SAM
 import { known, only, problemsOf, stop } from './refuse'
 import { isClose, slotIn } from './story'
 import { LEANS, type Looked, sceneOf, studioDocument, turnsOf, withStudioDocument } from './studio'
+import {
+  keptIn,
+  refuseForVersion,
+  type Version,
+  type VersionWords,
+  versionOf,
+  withLanguage,
+  withOwnLanguage,
+  withoutVersionsOf,
+  withVariant,
+} from './versions'
 import { withCaption, withWords } from './words'
 
 const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Give a colour as #rrggbb.')
@@ -284,6 +295,12 @@ export const Change = only({
   /** By kit. A mockup in real light takes what a film does. */
   kits: z.record(z.string(), InKit).optional(),
   cinematics: FilmChange.optional(),
+  /** The language of the project's own words and captures, as in en-US. null says nothing about it. */
+  language: z.string().nullable().optional(),
+  /** Languages to take out, with null. One is added with its first words or captures, given with --language. */
+  languages: z.record(z.string(), z.null()).optional(),
+  /** Variants of the store pictures to make or rename the aim of, or to take out with null. Changed with --variant. */
+  variants: z.record(z.string(), only({ about: z.string().optional() }).nullable()).optional(),
 })
 export type Change = z.infer<typeof Change>
 export const knownKit = (id: string): Kit =>
@@ -800,6 +817,7 @@ export function applyChange(product: Product, input: unknown, mine: Partial<Own>
   const read = Change.safeParse(input)
   if (!read.success) return stop(problemsOf(read.error))
   const { name, tagline, types, brand, logo, remove, order, captures, kits: inKits, cinematics } = read.data
+  const { language, languages, variants } = read.data
   for (const t of types ?? []) known('product type', t, productTypes, (p) => p.id)
   let next: Product = {
     ...product,
@@ -808,7 +826,14 @@ export function applyChange(product: Product, input: unknown, mine: Partial<Own>
     ...(types ? { types } : {}),
     brand: { ...product.brand, ...brand },
   }
-  for (const file of remove ?? []) next = withoutAsset(next, assetNamed(next, file).id)
+  for (const file of remove ?? []) {
+    const { id } = assetNamed(next, file)
+    next = withoutVersionsOf(withoutAsset(next, id), id)
+  }
+  if (language !== undefined) next = withOwnLanguage(next, language)
+  for (const tag of Object.keys(languages ?? {})) next = withLanguage(next, tag, false)
+  for (const [variant, said] of Object.entries(variants ?? {}))
+    next = withVariant(next, variant, said === null ? null : (said.about ?? next.variants?.[variant]?.about ?? ''))
   // The first one named ends up first.
   for (const file of [...(order ?? [])].reverse()) next = withAssetAt(next, assetNamed(next, file).id, 0)
   if (logo) next = withLogo(next, assetNamed(next, logo).id)
@@ -826,6 +851,36 @@ export function applyChange(product: Product, input: unknown, mine: Partial<Own>
   for (const [id, change] of Object.entries(inKits ?? {})) next = changeKits(next, id, change, mine)
   if (cinematics) next = changeFilm(next, cinematics, mine.films ?? [])
   return next
+}
+
+/**
+ * A change to one version of the project, a language or a variant: made on the version as it is seen, and kept as what
+ * differs in it. Only its words and kits can change there.
+ */
+export function applyChangeIn(product: Product, version: Version, input: unknown, mine: Partial<Own> = {}): Product {
+  refuseForVersion(input, version, product)
+  const kits = (input as { kits?: Record<string, unknown> }).kits ?? {}
+  for (const id of Object.keys(kits))
+    if (id === MOCKUPS.id || !kitById(id))
+      stop(`A variant changes store and launch kits. "${id}" is not one: change it without --variant.`)
+  const before = versionOf(product, version).product
+  const after = applyChange(before, input, mine)
+  const given = input as {
+    tagline?: string
+    captures?: Record<string, { headline?: string | null; subline?: string | null }>
+  }
+  const words: VersionWords['words'] = {}
+  for (const [file, w] of Object.entries(given.captures ?? {})) {
+    const { id } = assetNamed(before, file)
+    words[id] = {
+      ...(w.headline !== undefined ? { headline: w.headline ?? '' } : {}),
+      ...(w.subline !== undefined ? { subline: w.subline ?? '' } : {}),
+    }
+  }
+  return keptIn(product, version, before, after, {
+    words,
+    ...(given.tagline !== undefined ? { tagline: given.tagline } : {}),
+  })
 }
 
 /** Of a device in a preset at an address. Angles are where it stands, lengths how far from where the preset has it. */

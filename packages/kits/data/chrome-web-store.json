@@ -55,7 +55,8 @@
    "screenAspect": [
     0.3,
     2.4
-   ]
+   ],
+   "oneLanguage": true
   },
   {
    "id": "marquee",
@@ -82,7 +83,8 @@
     0.3,
     2.4
    ],
-   "group": "desktop"
+   "group": "desktop",
+   "oneLanguage": true
   },
   {
    "id": "icon",
@@ -119,5 +121,10 @@
   "window",
   "laptop",
   "laptop-dark"
- ]
+ ],
+ "languages": {
+  "text": "Screenshots can be given for each language. The small promo tile and the marquee cannot, so they are made once.",
+  "source": "https://developer.chrome.com/docs/webstore/cws-dashboard-listing",
+  "checkedOn": "2026-12-27"
+ }
 }

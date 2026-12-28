@@ -256,6 +256,34 @@ describe('projects on disk', () => {
     expect((await readdir(join(folder, 'exports'))).sort()).toEqual(['cinematics', 'mockups'])
     expect((await readdir(join(folder, 'exports/mockups'))).sort()).toEqual(['iphone-pro', 'samsung-ultra'])
   })
+  it("keeps a kit's languages and variants in folders below its own, and ends each by itself", async () => {
+    const { product, folder } = await create('Versions')
+    const at = `projects/${product.id}/exports`
+    const kept = ['play-store', 'play-store/de-DE', 'play-store/variants/bold', 'play-store/variants/bold/pt-BR']
+    for (const where of kept) {
+      for (const name of ['phone-1.png', 'phone-2.png'])
+        expect((await call('PUT', `${at}/${where}/${name}`, Buffer.from(where))).status, where).toBe(200)
+    }
+    const { data } = await call('GET', at)
+    expect(Object.fromEntries(Object.entries<{ files: number }>(data).map(([w, { files }]) => [w, files]))).toEqual({
+      'play-store': 8,
+      'play-store/de-DE': 2,
+      'play-store/variants': 4,
+      'play-store/variants/bold': 4,
+      'play-store/variants/bold/pt-BR': 2,
+    })
+    // Ending the German export takes away what it did not write there, and nothing in the kit's own folder.
+    expect((await call('POST', `${at}/play-store/de-DE`, { files: ['phone-1.png'] })).status).toBe(200)
+    expect(await readdir(join(folder, 'exports/play-store/de-DE'))).toEqual(['phone-1.png'])
+    expect((await readdir(join(folder, 'exports/play-store'))).sort()).toEqual([
+      'de-DE',
+      'phone-1.png',
+      'phone-2.png',
+      'variants',
+    ])
+    for (const where of ['play-store/de_DE', 'play-store/variants/Bold', 'play-store/variants/bold/x/y'])
+      expect((await call('PUT', `${at}/${where}/x.png`, Buffer.from('x'))).status, where).toBeGreaterThanOrEqual(400)
+  })
   it('keeps nothing of an exported file that came only in part', async () => {
     const { product, folder } = await create('Broken off')
     const at = join(folder, 'exports', 'cinematics')
