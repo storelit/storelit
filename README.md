@@ -1,5 +1,14 @@
 # Storelit
 
+[![CI](https://github.com/storelit/storelit/actions/workflows/ci.yml/badge.svg)](https://github.com/storelit/storelit/actions/workflows/ci.yml)
+[![Deploy](https://github.com/storelit/storelit/actions/workflows/pages.yml/badge.svg)](https://github.com/storelit/storelit/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/storelit/storelit?display_name=tag)](https://github.com/storelit/storelit/releases)
+[![Downloads](https://img.shields.io/github/downloads/storelit/storelit/total)](https://github.com/storelit/storelit/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/storelit/storelit?style=flat)](https://github.com/storelit/storelit/stargazers)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
+
 Ask your coding agent for store images, device mockups and 3D product films. It takes the screenshots from your app, and
 Storelit turns them into files you can upload.
 
@@ -162,13 +171,6 @@ command line with a skill and an MCP server for agents. `PLAN.md` is the record 
 - The Apple and Firefox rules were confirmed through summaries of the official pages, not their exact text.
   What Google Play and Apple say about device frames was read on their pages on 2026-12-23.
 - Not tested: Safari (also not for the web version), Windows, macOS, and installing as an app.
-
-## Support
-
-If Storelit helps you, you can buy me a coffee on Ko-fi or sponsor the work on GitHub.
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
 
 ## Contributing
 
