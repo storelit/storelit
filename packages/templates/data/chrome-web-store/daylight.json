@@ -39,7 +39,7 @@
        "pitch": -10,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      },
      {
@@ -219,7 +219,7 @@
        "pitch": -28,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      },
      {
@@ -278,7 +278,7 @@
        "pitch": -12,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      },
      {
@@ -424,7 +424,7 @@
        "pitch": -10,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      }
     ]

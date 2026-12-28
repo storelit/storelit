@@ -12,7 +12,7 @@
   { "id": "notebook", "shape": "box", "size": [1.25, 0.12, 0.95], "at": [0.75, 0, 3.75], "yaw": 18, "color": "ink" }
  ],
  "devices": [
-  { "id": "laptop", "device": "laptop", "slot": "desktop.1", "place": { "yaw": 10, "pitch": 20 } }
+  { "id": "laptop", "device": "galaxy-book", "slot": "desktop.1", "place": { "yaw": 10, "pitch": 20 } }
  ],
  "shots": [
   { "id": "travel", "seconds": 2.6, "ease": "linear",

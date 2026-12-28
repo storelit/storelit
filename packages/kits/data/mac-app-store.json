@@ -34,6 +34,7 @@
  "devices": [
   "macbook-pro",
   "macbook-air",
+  "macbook-neo",
   "imac"
  ],
  "deviceNote": {

@@ -108,7 +108,10 @@ function build(style: Style, kit: StoreKit) {
       ...box,
       ...(artifact.forbid.includes('device')
         ? { frame: 'plain', round: 0.7 }
-        : { frame: 'window', ...(stand ? { device: stand.device, pose: stand.pose } : {}) }),
+        : {
+            frame: 'window',
+            ...(stand ? { device: stand.device, ...(stand.body ? { body: stand.body } : {}), pose: stand.pose } : {}),
+          }),
     }
   }
   /** The logo on a plate, since many logos have no ground of their own. `d` is a fraction of the width. */

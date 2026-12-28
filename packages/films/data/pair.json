@@ -10,7 +10,7 @@
   { "id": "side", "shape": "cylinder", "size": [1.1, 1.8, 1.1], "at": [-3.6, 0, -1.2], "color": "accent" }
  ],
  "devices": [
-  { "id": "laptop", "device": "laptop", "slot": "desktop.1", "place": { "x": -0.6, "y": 1.5, "z": -0.4, "yaw": 14, "pitch": 20 } },
+  { "id": "laptop", "device": "galaxy-book", "slot": "desktop.1", "place": { "x": -0.6, "y": 1.5, "z": -0.4, "yaw": 14, "pitch": 20 } },
   { "id": "phone", "device": "android-square", "slot": "phone.1", "place": { "x": 1.45, "z": 2.8, "yaw": -8 } }
  ],
  "shots": [

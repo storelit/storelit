@@ -39,6 +39,7 @@ const APPLE: Record<string, string> = {
   'android-square': 'iphone-pro',
   'android-tablet': 'ipad',
   laptop: 'macbook-pro',
+  'galaxy-book': 'macbook-pro',
   'laptop-dark': 'macbook-pro',
   'android-fold': 'iphone-duo',
   'android-fold-open': 'iphone-duo-open',

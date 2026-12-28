@@ -352,7 +352,7 @@
       "w": 0.8,
       "h": 0.82,
       "frame": "window",
-      "device": "laptop",
+      "device": "galaxy-book",
       "pose": {
        "yaw": -30,
        "pitch": -18,

@@ -30,6 +30,8 @@ export interface Place {
 export interface Stand {
   device: DeviceId
   pose: Partial<Pose>
+  /** The body's colour, where it is not the device's own. */
+  body?: string
 }
 export interface Style {
   id: string
@@ -100,6 +102,8 @@ const sheet = ({ a, cx, cy, from }: Place) => {
 const disc = ({ cx, from }: Place, d: number) => (from > 0.4 ? Math.min(d, 2 * (cx - from)) : d)
 const full = { x: 0, y: 0, w: 1, h: 1 }
 const flat = (device: DeviceId, yaw = 0, pitch = 0, spin = 0): Stand => ({ device, pose: { yaw, pitch, spin } })
+/** The Samsung laptop in dark grey, where a dark laptop stood before (S6). */
+const dark = (yaw = 0, pitch = 0): Stand => ({ device: 'galaxy-book', body: '#3d3f44', pose: { yaw, pitch, spin: 0 } })
 
 export const STYLES: Style[] = [
   {
@@ -115,7 +119,7 @@ export const STYLES: Style[] = [
     },
     grounds: ['ground', 'alt', 'ground', 'accent', 'ground'],
     flow: ['right', 'left', 'top', 'right', 'duo'],
-    stands: [flat('window', -26, 6), flat('window', 26, 6), null, flat('laptop', -30, -18), null],
+    stands: [flat('window', -26, 6), flat('window', 26, 6), null, flat('galaxy-book', -30, -18), null],
     weight: 700,
     shapes: (p) => [
       { shape: 'ellipse', ...circle(p.a, p.cx, p.cy, disc(p, 0.46)), color: p.quiet, opacity: 0.75 },
@@ -172,7 +176,7 @@ export const STYLES: Style[] = [
     theme: { ground: '#e8eee4', ink: '#17352c', accent: '#2f7d5b', alt: '#bfd6c2', font: 'fraunces', radius: 0.026 },
     grounds: ['ground', 'ink', 'alt', 'ground', 'ink'],
     flow: ['top', 'right', 'left', 'duo', 'right'],
-    stands: [flat('laptop', 0, -12), null, flat('window', 24, 8), null, flat('laptop', -34, -20)],
+    stands: [flat('galaxy-book', 0, -12), null, flat('window', 24, 8), null, flat('galaxy-book', -34, -20)],
     weight: 600,
     centred: true,
     shapes: (p) =>
@@ -195,7 +199,7 @@ export const STYLES: Style[] = [
     grounds: ['ground', 'accent', 'alt', 'ground', 'ink'],
     flow: ['left', 'right', 'top', 'right', 'duo'],
     low: true,
-    stands: [flat('window', 28, 10), flat('laptop-dark', -32, -20), null, flat('window', 0, 48, -22), null],
+    stands: [flat('window', 28, 10), dark(-32, -20), null, flat('window', 0, 48, -22), null],
     weight: 700,
     shapes: (p) => {
       const left = p.cx < 0.45
@@ -275,7 +279,7 @@ export const STYLES: Style[] = [
     theme: { ground: '#e3f1f3', ink: '#0c2c3d', accent: '#138aa3', alt: '#98d0d8', font: 'nunito', radius: 0.04 },
     grounds: ['ground', 'ink', 'ground', 'alt', 'ink'],
     flow: ['right', 'top', 'left', 'right', 'duo'],
-    stands: [flat('laptop', -28, -16), null, flat('window', 22, 6), flat('monitor', -22, -6), null],
+    stands: [flat('galaxy-book', -28, -16), null, flat('window', 22, 6), flat('monitor', -22, -6), null],
     weight: 800,
     shapes: (p) =>
       [0, 1, 2].map(
@@ -295,7 +299,7 @@ export const STYLES: Style[] = [
     grounds: ['ground', 'ground', 'accent', 'ground', 'ink'],
     flow: ['right', 'left', 'right', 'top', 'duo'],
     low: true,
-    stands: [null, flat('window', 18, 4), flat('laptop-dark', -30, -18), null, null],
+    stands: [null, flat('window', 18, 4), dark(-30, -18), null, null],
     weight: 800,
     shapes: (p) => {
       const gap = 0.018
@@ -340,7 +344,7 @@ export const STYLES: Style[] = [
     },
     grounds: ['ground', 'alt', 'ink', 'ground', 'accent'],
     flow: ['top', 'left', 'right', 'duo', 'left'],
-    stands: [null, flat('laptop', 30, -18), flat('window', -24, 6), null, flat('window', 0, 46, 22)],
+    stands: [null, flat('galaxy-book', 30, -18), flat('window', -24, 6), null, flat('window', 0, 46, 22)],
     weight: 800,
     centred: true,
     shapes: (p) => {
@@ -384,7 +388,7 @@ export const STYLES: Style[] = [
     },
     grounds: ['ground', 'accent', 'ground', 'ink', 'alt'],
     flow: ['right', 'top', 'left', 'right', 'duo'],
-    stands: [flat('window', -22, 4), null, flat('laptop', 30, -18), flat('window', 0, 48, -22), null],
+    stands: [flat('window', -22, 4), null, flat('galaxy-book', 30, -18), flat('window', 0, 48, -22), null],
     weight: 800,
     upper: true,
     leading: 0.98,

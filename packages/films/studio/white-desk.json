@@ -20,7 +20,7 @@
   "devices": [
     {
       "id": "laptop",
-      "device": "laptop",
+      "device": "galaxy-book",
       "also": ["imac", "monitor"],
       "slot": "desktop.1",
       "place": {
