@@ -93,7 +93,7 @@ test('a changed film is kept, renamed, updated and offered to every product', as
 
   // It is there for every device of its size, among one's own.
   await create(page, 'Second filmer')
-  await toDevice(page, 'Cinematics', 'Dell XPS Style')
+  await toDevice(page, 'Cinematics', 'Samsung Galaxy Book Style')
   await expect(page.getByRole('link', { name: 'Night', exact: true })).toHaveCount(0)
   await toDevice(page, 'Cinematics', 'Samsung Ultra Style')
   const mine = page.getByRole('region', { name: 'My films' })

@@ -61,11 +61,11 @@ const Address = z
 const Kits = z
   .array(z.union([z.enum(KITS), Address]))
   .min(1)
-  .describe('Ids of kits, or addresses')
+  .describe('Kit ids or addresses')
 /** For one run only: the project keeps its own. */
 const forRun = {
-  template: z.string().optional().describe('Another template or mockup for this run'),
-  film: z.string().optional().describe('Another film for this run'),
+  template: z.string().optional().describe('Template or mockup for this run'),
+  film: z.string().optional().describe('Film for this run'),
   format: z
     .array(z.enum([...FORMAT_IDS, 'portrait']))
     .min(1)

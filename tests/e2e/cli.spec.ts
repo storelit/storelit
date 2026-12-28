@@ -158,7 +158,7 @@ test('one command writes a kit in every language and variant, each in a folder o
   ])
   for (const e of exports) expect(e.files.length).toBeGreaterThan(0)
   // Each folder has pictures of its own, and the project's own stay where they were.
-  const shot = (folder: string) => readFileSync(join(folder, 'phone-1.png'))
+  const shot = (folder: string) => readFileSync(join(folder, 'phone-01.png'))
   const [own, german, bold, boldGerman] = exports.map((e: { folder: string }) => shot(e.folder))
   for (const other of [german, bold, boldGerman]) expect(Buffer.compare(own, other)).not.toBe(0)
   expect(Buffer.compare(german, boldGerman)).not.toBe(0)
