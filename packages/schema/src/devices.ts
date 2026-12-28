@@ -27,7 +27,7 @@ export interface DeviceLook {
   /** 0 is plastic, 1 polished metal. */
   metal: number
   /** What sits over the top of the screen, where captures leave the status bar empty. */
-  cut?: 'hole' | 'island' | 'notch'
+  cut?: 'hole' | 'island' | 'notch' | 'drop'
   keys?: string
 }
 /** Measures of what has no 3D model, as fractions of the shorter side of the front, except `bar`: of its width. */
@@ -229,8 +229,8 @@ export const DEVICES = {
     drawing: 'android-tablet',
     look: { body: '#6c7078', glass: BLACK, metal: 0.6 },
   },
-  // As large beside the Samsung Tab as it really is: the shorter sides are 208.5 and 187.8 mm. Its camera is in a notch
-  // in a long side, above the screen when it is held sideways.
+  // As large beside the Samsung Tab as it really is: the shorter sides are 208.5 and 187.8 mm. Its camera is in a small
+  // notch like a drop in a long side, above the screen when it is held sideways.
   'tablet-ultra': {
     is: 'samsung-tab-ultra',
     name: 'Samsung Tab Ultra Style',
@@ -241,7 +241,7 @@ export const DEVICES = {
     takes: TABLETS,
     scale: 208.5 / 187.8,
     drawing: 'tablet-ultra',
-    look: { body: '#5d6169', glass: BLACK, metal: 0.6, cut: 'notch' },
+    look: { body: '#5d6169', glass: BLACK, metal: 0.6, cut: 'drop' },
   },
   ipad: {
     is: 'ipad',

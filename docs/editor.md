@@ -92,7 +92,7 @@ phone and the Dell and Razer laptops are no longer offered; a project that has s
 Tablets stand at their real sizes beside each other: the iPad mini is smaller than the iPad 11, and the Galaxy Tab S12 Ultra
 larger than the Galaxy Tab. The 13-inch iPad and the Galaxy Tab kept the sizes they had before, so pictures made with them do
 not change; beside an iPad, the Galaxy Tab stands a little larger than it really is. Phones and laptops are each shown the
-same size. The Galaxy Tab S12 Ultra has a notch in a long edge of its screen: held sideways, it sits over the top of the
+same size. The Galaxy Tab S12 Ultra has a small notch, like a drop, in a long edge of its screen: held sideways, it sits over the top of the
 screenshot, where the status bar is, and held upright nothing covers it.
 
 Each kit offers the devices that belong in it: iPhones and iPads for the App Store, Macs for the Mac App Store, Android

@@ -134,6 +134,19 @@ function chin(w: number, h: number, radius: number) {
   return new THREE.ShapeGeometry(s, 24)
 }
 
+/** A notch like a hanging drop, round one camera: it flows out of the edge above it and is round below. */
+function drop(w: number, h: number) {
+  const r = Math.min(h * 0.56, w / 2)
+  const middle = -h / 2 + r
+  const flow = (w / 2 - r) * 0.7
+  const s = new THREE.Shape()
+  s.moveTo(-w / 2, h / 2)
+  s.bezierCurveTo(-w / 2 + flow, h / 2, -r, middle + (h / 2 - middle) * 0.6, -r, middle)
+  s.absarc(0, middle, r, Math.PI, Math.PI * 2, false)
+  s.bezierCurveTo(r, middle + (h / 2 - middle) * 0.6, w / 2 - flow, h / 2, w / 2, h / 2)
+  return new THREE.ShapeGeometry(s, 24)
+}
+
 /** A slab with rounded edges, its middle at the origin. */
 function slab(w: number, h: number, depth: number, radius: number, round: number) {
   const b = depth * round
@@ -660,7 +673,13 @@ export function buildSolid(
     const middle = y + h / 2 - below
     const place = (o: THREE.Mesh) => o.position.set(0, middle, z + 5 * step)
     const black = flat('#050506')
-    add(look.cut === 'notch' ? chin(wide, high, high * 0.55) : face(wide, high, Math.min(wide, high) / 2), black, place)
+    const cut =
+      look.cut === 'notch'
+        ? chin(wide, high, high * 0.55)
+        : look.cut === 'drop'
+          ? drop(wide, high)
+          : face(wide, high, Math.min(wide, high) / 2)
+    add(cut, black, place)
   }
   // Seen from the front, the front face lies in the plane of the picture, at its own size.
   return { device, made, hull, back: -depth / 2, screens: [{ plate: screen, aspect: w / h, parts: [screen] }] }

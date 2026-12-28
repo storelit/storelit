@@ -63,7 +63,7 @@ export const SHAPES = {
     corner: 10.5,
     round: [3.4, 3.4],
     rim: 0.95,
-    cut: [15.0, 3.6, 1.8],
+    cut: [8.6, 4.0, 2.0],
     aside: true,
   },
   'iphone-duo': {

@@ -424,8 +424,8 @@ def tablet_ultra():
             put(slot(22, 1.25, lip=0.08), side * 56)
     s.below(slot(8.9, 2.9))
     s.add(dot("iris", 1.4, w / 2 - edge[0] - 1.6, 0, 0.35, 24) + dot("coat", 0.55, w / 2 - edge[0] - 1.6, 0, 0.4, 16))
-    # The notch as seen sideways: wide along the side, and as deep into the screen as the camera needs.
-    shape = {"size": [w, h, d], "edge": edge, "corner": s.corner, "round": [3.4, 3.4], "rim": 0.95, "cut": [15.0, 3.6, 1.8], "aside": True}
+    # The notch as seen sideways: a small drop round the camera, 8.6 mm where it flows into the edge.
+    shape = {"size": [w, h, d], "edge": edge, "corner": s.corner, "round": [3.4, 3.4], "rim": 0.95, "cut": [8.6, 4.0, 2.0], "aside": True}
     return shape, [(FLAT, s.parts)]
 
 

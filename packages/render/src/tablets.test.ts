@@ -81,8 +81,12 @@ it('show the notch of the Samsung Tab Ultra above a capture held sideways, and n
   expect((at.min.x + at.max.x) / 2).toBeCloseTo((screen.min.x + screen.max.x) / 2, 1)
   expect(at.max.y).toBeCloseTo(screen.max.y, 0)
   const mm = (screen.max.y - screen.min.y) / (208.5 - 2 * 6.3)
-  expect((at.max.x - at.min.x) / mm).toBeCloseTo(15, 0)
-  expect((at.max.y - at.min.y) / mm).toBeCloseTo(3.6, 0)
+  expect((at.max.x - at.min.x) / mm).toBeCloseTo(8.6, 1)
+  expect((at.max.y - at.min.y) / mm).toBeCloseTo(4, 1)
+  // A drop, not a bar: half way down it is little wider than the camera.
+  const points = (notch[0] as THREE.Mesh).geometry.getAttribute('position')
+  const low = Array.from({ length: points.count }, (_, i) => i).filter((i) => points.getY(i) < 0)
+  expect((2 * Math.max(...low.map((i) => points.getX(i)))) / mm).toBeCloseTo(4.5, 0)
 })
 
 /** What each family is held against: the 13-inch iPad, and the Dell laptop that the Samsung one took over from (S6). */
