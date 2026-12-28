@@ -22,11 +22,11 @@ template), `mockups.md` (pictures of devices, from plain to photo-real), `films.
 storelit --version
 ```
 
-This guide is for version 0.2.1. If the command is missing, fails or prints a lower number, say in one line that you are installing
+This guide is for version 0.3.0. If the command is missing, fails or prints a lower number, say in one line that you are installing
 Storelit, and run:
 
 ```
-npm install -g --allow-remote=root https://github.com/storelit/storelit/releases/download/v0.2.1/storelit-0.2.1.tgz
+npm install -g --allow-remote=root https://github.com/storelit/storelit/releases/download/v0.3.0/storelit-0.3.0.tgz
 ```
 
 - `--allow-remote=root` is for this one command: from version 12 on, npm refuses a package from a web address without it.
@@ -50,6 +50,7 @@ not made, and the message says what to do. No command asks a question. `storelit
 | 3D cinematics, an animation of the device            | `cinematics`, a film without words                                                                                                                 |
 | A Product Hunt or Gumroad launch                     | `product-hunt`, `gumroad`                                                                                                                          |
 | Link previews, social images                         | `link-previews`                                                                                                                                    |
+| The listing in other languages, or a second version to test | Its store kit with `--language` or `--variant`: "Languages and variants" in `changes.md`                                                              |
 | "Everything", "a launch kit"                         | The kits of its own stores, `product-hunt`, `link-previews`, `mockups`, and a promo film                                                               |
 | Nothing after `/storelit`                            | Look at the product, say in two or three lines what you could make, and ask which                                                                  |
 
@@ -145,6 +146,8 @@ storelit set Loam '{ "captures": { "1-scan.png": { "headline": "Know your soil",
 - One word or two can stand out: `Know your *soil*`. Not in every headline.
 - It must be true of the screen beside it. Never claim what the product does not do, and no prices, rankings, awards or "best" and "#1": stores refuse them.
 - Write in the language of the product's own texts. Keep words that are already in the project.
+- For more languages, or another version of the pictures for a store's test, read "Languages and variants" in `changes.md`. Offer other languages
+  if the product itself has them, and make them only if the user wants them.
 
 ## 8. Look, then export
 

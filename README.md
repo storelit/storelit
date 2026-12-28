@@ -56,6 +56,7 @@ does closing a private window. The app keeps them as ordinary files instead. Mor
 | Stores     | The images that Google Play, the App Store, the Mac App Store, Chrome, Firefox, Edge, Microsoft and Snap ask for, in their sizes and checked against their rules |
 | Launches   | Product Hunt and Gumroad galleries, link previews and social images                                                                                              |
 | Mockups    | Your screens on phones, folding phones, tablets, laptops and monitors: flat and colourful, or as if photographed on stone, wood or marble, up to 3840×2160       |
+| Languages  | The store and launch pictures again in each language, with its words and screenshots, and in several versions for a store's own tests                            |
 | Cinematics | Promo films with your words and logo, and 3D films without words, as MP4 in three shapes                                                                         |
 
 **A browser extension on the Chrome Web Store**, in its own colours:
@@ -97,6 +98,7 @@ storelit set Loam '{"kits":{"product-hunt":{"template":"orbit","words":{"head.1"
 storelit export Loam product-hunt mockups
 storelit export Loam mockups/iphone-pro/leaf-shade    # a mockup in real light, in three sizes
 storelit export Loam cinematics/samsung-fold/unfold --format wide
+storelit export Loam play-store --language all        # once its words are there in each: see `storelit help`
 ```
 
 `storelit help` lists everything. `--json` gives results for programs, and the exit code is 1 when something asked for

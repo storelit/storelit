@@ -93,7 +93,8 @@ Without an address the same stands in `"cinematics": { "film": "story", … }`.
 - A website, extension or desktop app: `desk`, `windows`, `studio`. A tablet: `tablet`.
 - A folding phone: `fold-open` shows it going from shut to flat. It needs an `inner` capture, and shows a `cover` one until it opens. `fold-revolve`, `fold-podium` (one phone), `fold-cascade`,
   `fold-drift` (three) and `fold-terraces` (two) show it shut, and with `-open` at the end (`fold-revolve-open`, `fold-podium-open`,
-  `fold-cascade-open`, `fold-drift-open`, `fold-terraces-open`) open.
+  `fold-cascade-open`, `fold-drift-open`, `fold-terraces-open`) open. The tall ones, `samsung-fold-ultra` and `google-pixel-fold`, have `unfold`, `revolve` and `drift`,
+  and no promo film.
 - More than one kind of screen: `pair` (laptop and phone), `family` (laptop, tablet and phone).
 - "Dark", "moody" and "cinematic" are the `dark` and `glow` looks. Set the film's `theme` to the product's colours, as for a kit.
 - If the user does not say which kind: a promo film for a launch or an ad, one without words for the top of a website.

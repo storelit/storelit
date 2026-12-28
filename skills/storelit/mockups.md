@@ -46,7 +46,8 @@ is wrong with a realistic one: a screen that is hidden, too small or cut off, a 
 
 Mockups need no kit, and any product can have all of them. Each one is `for` the devices that `list templates mockups` names, and
 shows the captures of the device in it, or else those of another one of its kind (`changes.md`). `leaf-shade`, `marble` and `night-edge` take a tablet too,
-`white-desk` and `night-screen` a monitor. Folding phones have their own, which need captures of their screens (`capture.md`).
+`white-desk` and `night-screen` a monitor. Folding phones have their own, which need captures of their screens (`capture.md`). The tall
+ones, `samsung-fold-ultra` and `google-pixel-fold`, have the realistic four and no simple ones; shut, they show any phone's captures.
 
 If they do not say which: show one bright and one dark one in the preview, then export the one that suits the product.
 

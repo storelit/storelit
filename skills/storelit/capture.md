@@ -59,7 +59,7 @@ Write the places down while the screen is open: after the next tap they are gone
 | Browser extensions         | Pages it works on, in a window about 900 wide at three times its size; the popup alone at 2 to 3 times |
 | Films                      | A recording at least as long as the film, one clear action at a calm pace. Screenshots work too        |
 
-**One set is enough for all devices of a kind.** Captures from one phone fill every phone in mockups and films, and likewise for tablets, laptops and folding phones. Only the shape of the screen counts, and nothing is
+**One set is enough for all devices of a kind.** Captures from one phone fill every phone in mockups and films, and likewise for tablets, laptops and folding phones of one shape. Only the shape of the screen counts, and nothing is
 ever stretched. So take one set for each kind they want to see, from the device that is seen most: its own captures fit it best. `storelit list devices` prints the sizes: 1440×3120 for the Samsung Ultra style, 2064×2752 for the
 iPad. On an emulator `adb shell wm size 1280x2856` sets it; `wm size reset` afterwards. An ordinary capture, such as 1080×2400, goes to the usual phone
 by itself. Where they name another device, add it with `--device <id>`, if its screen has about that shape.
@@ -129,6 +129,10 @@ adb -s emulator-5554 shell wm size reset && adb -s emulator-5554 shell wm densit
 Wait two seconds after each change, as the app is laid out anew, and take the screens you want in that size. Three of the
 first and second and two of the square ones are enough. Always reset at the end. If the app stays narrow between empty
 bars on the inner screen, it has no layout for it: tell the user, and leave the foldable pictures out.
+
+The Samsung Fold Ultra and the Google Pixel Fold are taller. Shut they take the captures of any phone, so only their inner screen needs its own:
+2256×2504 (`samsung-fold-ultra`) or 2076×2152 (`google-pixel-fold`). One set shows on both, with thin bars on the other one. They are for mockups and films; Google Play's foldable
+section takes the three sizes above.
 
 ## iOS
 

@@ -163,6 +163,16 @@ test('one command writes a kit in every language and variant, each in a folder o
   for (const other of [german, bold, boldGerman]) expect(Buffer.compare(own, other)).not.toBe(0)
   expect(Buffer.compare(german, boldGerman)).not.toBe(0)
 
+  // The pictures to look at, one for each.
+  const { files } = await json('preview', 'Fern', 'play-store', '--language', 'all', '--variant', 'main,bold')
+  expect(files.map((f: string) => f.split('/previews/')[1])).toEqual([
+    'play-store.png',
+    'play-store-de-de.png',
+    'play-store-variant-bold.png',
+    'play-store-variant-bold-de-de.png',
+  ])
+  for (const f of files) expect(existsSync(f)).toBe(true)
+
   const shown = await json('show', 'Fern')
   expect(shown.languages).toEqual([{ tag: 'de-DE', captures: 1, missing: [] }])
   expect(shown.variants).toEqual([{ name: 'bold', about: 'Benefit first', kits: [], words: 1 }])
