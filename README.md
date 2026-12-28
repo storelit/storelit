@@ -163,6 +163,13 @@ command line with a skill and an MCP server for agents. `PLAN.md` is the record 
   What Google Play and Apple say about device frames was read on their pages on 2026-12-23.
 - Not tested: Safari (also not for the web version), Windows, macOS, and installing as an app.
 
+## Support
+
+If Storelit helps you, you can buy me a coffee on Ko-fi or sponsor the work on GitHub.
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
+
 ## Contributing
 
 Bug reports, changed store rules and new devices are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) says how. Report security problems
