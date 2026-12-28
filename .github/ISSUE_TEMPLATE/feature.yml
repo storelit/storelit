@@ -1,0 +1,28 @@
+name: Feature request
+description: Something new that Storelit should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Storelit is in maintenance mode. New features are built only when they are asked for here, so a clear case helps. Please look first whether somebody asked already, and add your thumbs up there.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to make?
+      description: The need, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you build it?
+      options:
+        - label: I would like to send a pull request once it is agreed on

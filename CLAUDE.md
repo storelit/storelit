@@ -1,6 +1,7 @@
 # Storelit
 
 - Read PLAN.md before starting. Section 0 overrides older sections. Work on one milestone at a time and stop at its "Done when".
+- Maintenance mode since 0.3.0 (Harshal, 2026-12-28): no new features, unless a new line-up of devices comes on sale or an issue asks for one. Fixes and changed store rules are always fine. "Next" in PLAN.md is a list of ideas, not of work to do.
 - Stop and show Harshal where the plan says so. Do not continue on your own.
 - The only server is the local one, bound to 127.0.0.1. No requests to other machines, no accounts, no analytics. The web version (`*.web.ts` in apps/web) is static files on GitHub Pages: no server of ours, and nothing is uploaded.
 - packages/render, export, schema, kits and templates must not import React, the DOM or storage.

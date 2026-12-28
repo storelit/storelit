@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/storelit/storelit/security/advisories/new
+    about: Please report these in private.
+  - name: How the editor works
+    url: https://github.com/storelit/storelit/blob/main/docs/editor.md
+    about: The guide may have the answer already.

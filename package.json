@@ -2,6 +2,13 @@
   "name": "storelit-root",
   "version": "0.3.0",
   "private": true,
+  "description": "Makes store images, mockups and films from your screenshots and logo, on your own computer",
+  "homepage": "https://storelit.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/storelit/storelit.git"
+  },
+  "bugs": "https://github.com/storelit/storelit/issues",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.29.0",

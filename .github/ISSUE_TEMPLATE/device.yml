@@ -1,0 +1,24 @@
+name: Device request
+description: A phone, tablet, laptop or monitor that is on sale and missing
+labels: [device]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Which device?
+      placeholder: Maker and full name
+    validations:
+      required: true
+  - type: input
+    id: specs
+    attributes:
+      label: The maker's page with its sizes
+      description: Width, height and depth in millimetres, and the screen in pixels. We draw from published sizes only.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you need it for?
+      description: For example, a store that asks for its screen size, or a shape that no other device here has.
