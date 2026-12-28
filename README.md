@@ -152,19 +152,21 @@ graphics card, so run `pnpm check` on your own computer before a merge.
 
 ## Status
 
-`PLAN.md` section 0 has every milestone. There are eleven kits with 19 to 29 templates each, 30 mockups, 14 of
-them realistic, six promo films, 17 films without words, and a command line with a skill and an MCP server for agents.
+Storelit is in **maintenance mode** since 0.3.0: it is kept working, and new devices are added when they come on sale. Features are built only
+when somebody asks for them in an [issue](https://github.com/storelit/storelit/issues/new/choose).
 
-- Approved by eye: the mockups, traced light, and the styles Press, Cutout, Ledger, Signal, Toybox, Horizon, Arcade and
-  Close Up.
-- Waiting for approval by eye: the styles Billboard, Blueprint, Gumdrop, Groove and Ticket, the new fonts in Cutout,
-  Ledger, Arcade and Field Notes, the seven newer kits, the films and promo films, the command line, the MCP server, the work on projects,
-  assets and presets, headlines on screenshots, the tablet pictures of Google Play, and SVG logos.
+There are eleven kits with 19 to 29 templates each, 30 mockups, 14 of them realistic, six promo films, 17 films without words, and a
+command line with a skill and an MCP server for agents. `PLAN.md` is the record of how all of it was made.
 
 - Not built: stills from recordings, sound in films, WebM where a browser cannot write MP4.
 - The Apple and Firefox rules were confirmed through summaries of the official pages, not their exact text.
   What Google Play and Apple say about device frames was read on their pages on 2026-12-23.
 - Not tested: Safari (also not for the web version), Windows, macOS, and installing as an app.
+
+## Contributing
+
+Bug reports, changed store rules and new devices are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) says how. Report security problems
+in private, as [SECURITY.md](SECURITY.md) says.
 
 ## Licence
 

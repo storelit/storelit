@@ -1,0 +1,24 @@
+name: Store rule changed
+description: A store asks for another size, number or format than Storelit makes
+labels: [bug, store rules]
+body:
+  - type: input
+    id: store
+    attributes:
+      label: Which store?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: The store's own page that says so
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: What does it say, and what does Storelit do?
+      description: If the store refused a file, add its message.
+    validations:
+      required: true

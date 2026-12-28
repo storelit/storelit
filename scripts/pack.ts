@@ -48,6 +48,9 @@ writeFileSync(
       // Until it goes to npm on purpose. Stops an accidental publish; installing the file still works.
       private: true,
       license: 'MIT',
+      homepage: 'https://storelit.github.io/',
+      repository: { type: 'git', url: 'git+https://github.com/storelit/storelit.git' },
+      bugs: 'https://github.com/storelit/storelit/issues',
       type: 'module',
       bin: { storelit: 'bin/storelit.js' },
       engines: { node: '>=22' },
