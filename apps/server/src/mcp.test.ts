@@ -173,7 +173,7 @@ describe('the tools', () => {
     expect((await of(mockups, 'every-screen')).for).toEqual(expect.arrayContaining(['iphone', 'ipad', 'samsung-book']))
     expect(await of(mockups, 'fold-night-open')).toMatchObject({
       kind: 'realistic',
-      for: ['apple-duo', 'samsung-fold'],
+      for: ['apple-duo', 'samsung-fold', 'samsung-fold-ultra', 'google-pixel-fold'],
       layout: 'for open phones; with none past 90 degrees it is fold-night',
     })
     expect(await of({ what: 'films' }, 'fold-podium')).toMatchObject({

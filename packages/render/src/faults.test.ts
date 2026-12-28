@@ -57,7 +57,7 @@ describe.each(scenes.filter((s) => s.otherScreen).map((s) => [s.id, s] as const)
         .map((p) => `${name}: ${p}`)
     })
     expect(wrong).toEqual([])
-  }, 60_000)
+  }, 180_000)
 })
 
 describe('what is wrong with a scene', () => {

@@ -246,8 +246,13 @@ describe('a mockup and a film for each screen of a foldable', () => {
       expect(other?.otherScreen, m.id).toBe(m.id)
       expect(other.name).toBe(m.name)
       expect(places(other), m.id).toEqual(places(m))
+      // The tall ones are in films and scenes where they were measured and fit, which are not these five.
+      const open = m.id.endsWith('-open')
+      const wide = open ? ['iphone-duo-open', 'android-fold-open'] : ['iphone-duo', 'android-fold']
+      const unfit = /^fold-(poster|podium|story|terraces|cascade)$/.test(m.id.replace(/-open$/, ''))
+      const tall = unfit || !('shots' in m) ? [] : ['fold-ultra', 'pixel-fold']
       expect(new Set(placesOf(m).flat()), m.id).toEqual(
-        new Set(m.id.endsWith('-open') ? ['iphone-duo-open', 'android-fold-open'] : ['iphone-duo', 'android-fold']),
+        new Set([...wide, ...tall.map((t) => (open ? `${t}-open` : t))]),
       )
     }
   })

@@ -527,6 +527,67 @@ def fold():
     return shape, [s.done(), o.done(), spine(7.6, h - 0.8, 3.4, 1.3)], flat
 
 
+def pixel_fold():
+    """The Pixel Fold: tall when shut and nearly square when open. Its cameras sit in a block of their own in a corner."""
+    w, h, d = 150.4, 155.2, 5.0
+    shape, flat = folding(w, h, d, 10.1, 76.0, 10.0, [1.0, 1.2], ((2076, 2152), 372), ((1080, 2342), 399), 1.0)
+    y = h / 2
+    s = Half(w / 2, h, d, 10.0, 1.0, 1)
+    x = -s.w / 2
+    s.body((0.8, 0.8), (0.9, 0.9), s.seams([("t", 22.0), ("t", 58.0), ("b", 22.0), ("b", 58.0)], 1.1), 1.0)
+    high = 2.0
+    block = box(38.0, 32.0, 8.0, x + 23.0, y - 20.0, 20)
+    s.glass([mirror(block.at(-0.6))])
+    s.behind(raised("back", block, foot_of(0.6, high, 0.5, 0.6)))
+    for cx, cy, r in ((13.5, 12.0, 6.4), (30.5, 12.0, 6.0), (13.5, 28.0, 6.0)):
+        s.behind(lens(r, 1.2, x + cx, y - cy, 0.6, 0.24, 0.5, deep=1.4), high)
+    s.behind(flash(2.0, x + 31.0, y - 28.0), high)
+    s.right(button(12.0, 2.4, 0.5), y - 30.0)
+    s.right(button(22.0, 2.4, 0.5), y - 52.0)
+    port(s, 9.0, 3.0)
+    holes_below(s, [-12.0], 0.55)
+    s.below(slot(11.0, 1.5), 16.0)
+    o = Half(w / 2, h, d, 10.0, 1.0, -1)
+    o.body((0.8, 0.8), (0.9, 0.9), o.seams([("t", o.w - 22.0), ("t", o.w - 58.0), ("b", o.w - 22.0), ("b", o.w - 58.0)], 1.1), 1.0)
+    o.glass(role="front")
+    o.above(slot(9.0, 1.2), -12.0)
+    shape["cut"] = [3.6, 3.6, 4.0, 0]
+    # The inner camera is in the corner of the right half.
+    flat["cut"] = [3.6, 3.6, 4.2, round(w / 2 - flat["edge"][0] - 8.0, 2)]
+    return shape, [s.done(), o.done(), spine(8.4, h - 0.9, 3.6, 1.4)], flat
+
+
+def fold_ultra():
+    """The Fold8 Ultra: as tall as a large phone when shut, and as wide as it is tall, nearly, when open."""
+    w, h, d = 143.2, 158.4, 4.1
+    shape, flat = folding(w, h, d, 8.9, 72.8, 6.0, [0.9, 1.0], ((2256, 2504), 422), ((1080, 2520), 422), 0.9)
+    y = h / 2
+    s = Half(w / 2, h, d, 6.0, 0.9, 1)
+    x = -s.w / 2
+    s.body((0.5, 0.5), (0.55, 0.55), s.seams([("t", 20.0), ("t", 52.0), ("b", 20.0), ("b", 52.0), ("r", 34.0), ("r", 120.0)], 1.1), 0.9)
+    high = 1.8
+    island = pill(21.6, 58.0, x + 16.0, y - 33.0, 22)
+    s.glass([mirror(island.at(-0.5))])
+    s.behind(raised("back", island, foot_of(0.5, high, 0.45, 0.6)))
+    for cy, eye, clear in ((14.6, 0.2, 0.52), (33.0, 0.26, 0.5), (51.4, 0.18, 0.42)):
+        s.behind(lens(8.0, 1.7, x + 16.0, y - cy, 0.65, eye, clear, deep=1.45), high)
+    s.behind(flash(1.9, x + 33.0, y - 14.6))
+    s.right(button(17.0, 2.1, 0.5), y - 30.0)
+    s.right(button(12.5, 2.1, 0.35), y - 60.0)
+    port(s, 9.0, 2.7, 0.1)
+    s.below(slot(10.5, 1.2), 20.5)
+    holes_below(s, [-11.0], 0.5)
+    o = Half(w / 2, h, d, 6.0, 0.9, -1)
+    o.body((0.5, 0.5), (0.55, 0.55), o.seams([("t", o.w - 20.0), ("t", o.w - 52.0), ("b", o.w - 20.0), ("b", o.w - 52.0), ("l", 34.0), ("l", 120.0)], 1.1), 0.9)
+    o.glass(role="front")
+    o.above(slot(9.0, 1.1), -14.0)
+    shape["cut"] = [3.9, 3.9, 4.4, 0]
+    shape["round"] = [2.6, 2.6]
+    flat["cut"] = [3.9, 3.9, 4.6, round(w / 4, 2)]
+    flat["round"] = [2.6, 2.6]
+    return shape, [s.done(), o.done(), spine(7.4, h - 0.8, 3.3, 1.3)], flat
+
+
 DEVICES = {
     "iphone-pro": iphone_pro,
     "iphone": iphone,
@@ -543,4 +604,6 @@ DEVICES = {
     "tablet-ultra": tablet_ultra,
     "iphone-duo": duo,
     "android-fold": fold,
+    "pixel-fold": pixel_fold,
+    "fold-ultra": fold_ultra,
 }

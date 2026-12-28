@@ -22,6 +22,10 @@ describe('folding phones', () => {
       ['iphone-duo-open', 'inner', 'iphone-duo-open', true],
       ['android-fold', 'cover', 'android-fold-open', false],
       ['android-fold-open', 'inner', 'android-fold-open', true],
+      ['fold-ultra', 'cover', 'fold-ultra-open', false],
+      ['fold-ultra-open', 'inner', 'fold-ultra-open', true],
+      ['pixel-fold', 'cover', 'pixel-fold-open', false],
+      ['pixel-fold-open', 'inner', 'pixel-fold-open', true],
     ])
     expect(foldingOf('iphone-pro')).toBeUndefined()
   })

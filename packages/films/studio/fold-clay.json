@@ -46,6 +46,7 @@
       },
       "body": "ink",
       "device": "android-fold",
+      "also": ["fold-ultra", "pixel-fold"],
       "slot": "cover.1"
     },
     {
@@ -58,6 +59,7 @@
       },
       "body": "ink",
       "device": "android-fold",
+      "also": ["fold-ultra", "pixel-fold"],
       "slot": "cover.2"
     },
     {
@@ -70,6 +72,7 @@
       },
       "body": "ink",
       "device": "android-fold",
+      "also": ["fold-ultra", "pixel-fold"],
       "slot": "cover.3"
     }
   ],

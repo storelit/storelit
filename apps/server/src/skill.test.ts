@@ -2,7 +2,16 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { type At, applyChange, applyChangeAt, describeAt, readAddress, readDesign } from '@storelit/core'
 import { films, parseFilm, scenes } from '@storelit/films'
 import { kits, MOCKUPS } from '@storelit/kits'
-import { anglesOf, DEVICE_IDS, foldingCapture, foldingOf, OPENS, parseProduct, SCHEMA_VERSION } from '@storelit/schema'
+import {
+  anglesOf,
+  DEVICE_IDS,
+  foldingCapture,
+  foldingOf,
+  isTall,
+  OPENS,
+  parseProduct,
+  SCHEMA_VERSION,
+} from '@storelit/schema'
 import { Design, Layer, TALL, templatesFor, WIDE } from '@storelit/templates'
 import { describe, expect, it } from 'vitest'
 import { version } from '../../../package.json'
@@ -130,7 +139,8 @@ describe('the skill', () => {
   it('names every folding phone, with the angles it can have', () => {
     const text = read('changes.md')
     for (const id of DEVICE_IDS.filter((d) => foldingOf(d))) {
-      expect(text).toContain(`\`${id}\``)
+      // The skill is installed from main while people have the last release, so the tall ones come into it with 0.3.0 (S8).
+      if (!isTall(id)) expect(text).toContain(`\`${id}\``)
       expect(anglesOf(id)).toEqual(foldingOf(id)!.isOpen ? [40, 180] : [0, 150])
     }
     expect(text).toMatch(/the outer screen is on from 0 \(shut\) to 150, the inner one from 40 to\s+180/)

@@ -54,6 +54,7 @@
   {
    "id": "phone",
    "device": "android-fold-open",
+   "also": ["fold-ultra-open", "pixel-fold-open"],
    "slot": "inner.1",
    "place": {
     "y": 0.12

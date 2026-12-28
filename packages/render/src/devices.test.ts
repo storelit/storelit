@@ -1,4 +1,4 @@
-import { DEVICE_IDS, DEVICES, recordOf, screenOf, shapeOf, stripOf } from '@storelit/schema'
+import { DEVICE_IDS, DEVICES, isTall, recordOf, screenOf, shapeOf, stripOf } from '@storelit/schema'
 import { describe, expect, it } from 'vitest'
 import { faceOf, frontOf } from './devices'
 import { MODEL_IDS, shapeOfModel } from './models'
@@ -59,8 +59,8 @@ describe('a device keeps its shape', () => {
     for (const id of real) {
       const turned = (w: number, h: number) => screenOf(id, w / h) !== screenOf(id)
       expect(turned(1000, 1000)).toBe(false)
-      // An open foldable is wide by itself, so there it is the other way round.
-      const wide = shapeOf(id) === 'inner'
+      // An open wide foldable is wide by itself, so there it is the other way round. A tall one is a little higher than wide.
+      const wide = shapeOf(id) === 'inner' && !isTall(id)
       expect(turned(1080, 2400)).toBe(wide)
       expect(turned(2400, 1080)).toBe(shapeOf(id) !== 'desktop' && !wide)
     }

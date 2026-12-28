@@ -9,10 +9,10 @@ import {
   emptyOn,
   foldingOf,
   isHidden,
+  kindOf,
   type Product,
   parseProduct,
   SCHEMA_VERSION,
-  shapeOf,
 } from '@storelit/schema'
 import { templatesFor } from '@storelit/templates'
 import { describe, expect, it } from 'vitest'
@@ -234,7 +234,7 @@ describe('a device in a film or mockup', () => {
           const shown = media[d.slot]
           const own = capturesOf(p, d.device)
           if (own.length) expect(own, `${f.id} with ${device}`).toContain(shown)
-          else expect(shown && shapeOf(shown.device!), `${f.id} with ${device}`).toBe(shown && shapeOf(d.device))
+          else expect(shown && kindOf(shown.device!), `${f.id} with ${device}`).toBe(shown && kindOf(d.device))
         }
       }
   })
