@@ -1061,13 +1061,11 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
                 : scene
                   ? sceneRows(scene)
                   : kitRows(product, id, own, version)
-        const name = `${[
-          asked.replace(/\/$/, '').replaceAll('/', '-'),
-          ...(version ? [folderFor('', version, product).slice(1).replaceAll('/', '-')] : []),
-        ]
-          .filter(Boolean)
-          .join('-')
-          .replace(/[^A-Za-z0-9._-]+/g, '-')
+        // What was asked for names its language and variant: "play-store (variant bold, de-DE)". Exported files are lower case.
+        const name = `${asked
+          .toLowerCase()
+          .replace(/[^a-z0-9._-]+/g, '-')
+          .replace(/-+$/, '')
           .slice(0, 72)}${o.all ? '-all' : ''}.png`
         step(`Drawing ${asked}…`)
         const page = await browser()

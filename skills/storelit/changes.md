@@ -133,14 +133,16 @@ expensive: 10 to 30 degrees in a scene. After a cut start from another side. Loo
 - **A mockup or film is made for devices of about the same size**: ordinary phones, tablets, laptops, monitor and iMac, or
   foldables. `storelit list templates mockups` and `storelit list films` say `for` which devices each one is, and its name in an `address`. Spacing, props
   and camera were made for those, so others are refused. To show another one, choose a mockup or film made for it.
-- A **folding phone** (`samsung-fold`, `apple-duo`) is one device with two screens and one hinge. Each screen shows captures of its own shape only. In
+- A **folding phone** is one device with two screens and one hinge. There are two shapes. `samsung-fold` and `apple-duo` are short and open wide.
+  `samsung-fold-ultra` and `google-pixel-fold` are tall: shut they have the shape of an ordinary phone and show its captures too, open they are nearly
+  square. The two shapes do not share captures of the inner screen, and the tall ones have fewer mockups and films. Each screen shows captures of its own shape only. In
   mockups and films `fold` says how far it is open, from 0 (shut) to 180 (flat): up to 90 the outer screen is on, past 90 the inner one. Where a
   picture has several, each has its own `fold`, so one can stand open beside a shut one.
 - Most of these presets have two layouts, one for shut phones and a wider one that is used as soon as one phone is past 90. That goes by itself.
   Colours, light and words go along, and so does where you put a phone: a `turn` of 20 is 20 in both.
 - With captures for the outer screen alone a phone opens to 90, and with inner ones alone it shuts to 91. `show` names the missing size under `needs`.
   Without a `fold` the screen that has a capture is on.
-- In a store kit it is one screen or the other, seen from the front. `"fold"` beside `use` opens all of them as far as you say: the outer screen is on from 0 (shut) to 150, the inner one from 40 to
+- In a store kit it is one screen or the other of a short one, seen from the front. `"fold"` beside `use` opens all of them as far as you say: the outer screen is on from 0 (shut) to 150, the inner one from 40 to
   180 (flat). `"use": { "inner": "samsung-fold" }, "fold": 130` stands them half open. In `layers`
   it is `"fold"` beside `device`. Other devices refuse `fold`. Store kits have pictures for both screens by themselves.
 - Without an address, mockups and films for foldables have ids that start with `fold-`, one for each layout: `fold-podium` comes shut,
@@ -172,6 +174,43 @@ expensive: 10 to 30 degrees in a scene. After a cut start from another side. Loo
 - To replace a capture with a newer version, `add` a file with the same name and shape. Every picture and film that
   showed it then shows the new one, with the same words. `add` says "Replaced". If it says "Added", the shape is another one, and both
   files are there: take the old one out with `remove`. A drawing goes by its name alone. Pieces show the old capture until you cut them again.
+
+## Languages and variants
+
+For store and launch kits. Mockups and films show the project as it is and refuse both options.
+
+**Another language** has the tagline and the words of each capture. You translate them: Storelit has no service for it.
+
+```
+storelit set Loam --language de-DE '{ "tagline": "Kenne deinen Boden", "captures": { "1-scan.png": { "headline": "Kenne deinen Boden", "subline": "Ein Foto pro Woche genügt" } } }'
+storelit add Loam ./captures-de --language de-DE
+storelit preview Loam play-store --language de-DE
+storelit export Loam play-store --language all
+```
+
+- The tag is the store's own, such as `de-DE` or `pt-BR`. The language is added with its first words.
+- `add --language` takes screenshots of the product in that language, each **with the same file name** as the one it stands for. Without one the
+  usual screenshot is shown, so take them if the product is translated.
+- Every capture that has words needs them in each language. `set` and `show` name what is missing, and a language that lacks any is not exported.
+- `words` of a kit are in the project's own language and are left out in others. Put what has to be translated into `captures`.
+- Translate the meaning and keep it short: German and French run longer, so look at each language in the preview. The bundled fonts write European
+  languages, Turkish, Vietnamese, Russian and Greek. For any other script `check` says that a font of the computer is used.
+
+**A variant** is another version of the store pictures, for a store's own test or a listing of its own. Make it, then say only what differs:
+
+```
+storelit set Loam '{ "variants": { "bold": { "about": "Dark ground instead of a light one" } } }'
+storelit set Loam --variant bold '{ "kits": { "play-store": { "theme": { "ground": "#17332a", "ink": "#ffffff" } } } }'
+storelit export Loam play-store --variant main,bold --language all
+```
+
+- It can change `kits` and the words in `captures`, and has the captures of the project. Try one idea in each, or the test does not say what helped.
+- Words that a variant changes need their own translation: `--variant bold --language de-DE`.
+- Google Play tests up to 2 variants against the listing, the App Store up to 3. `check --variant bold` prints the store's rule.
+
+`check`, `preview` and `export` take several with commas, or `all`. In `--variant`, `all` is every variant and `main` the project's own pictures; in `--language`,
+`all` has the project's own language with it. `null` takes one out: `{ "variants": { "bold": null } }`. Files go to `exports/play-store/de-DE/`,
+`exports/play-store/variants/bold/` and `exports/play-store/variants/bold/de-DE/`; the project's own stay in `exports/play-store/`.
 
 ## A template of your own
 

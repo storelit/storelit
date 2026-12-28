@@ -1,5 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { type At, applyChange, applyChangeAt, describeAt, readAddress, readDesign } from '@storelit/core'
+import {
+  type At,
+  applyChange,
+  applyChangeAt,
+  applyChangeIn,
+  describeAt,
+  readAddress,
+  readDesign,
+  variantsOf,
+  versionOf,
+  withLanguage,
+} from '@storelit/core'
 import { films, parseFilm, scenes } from '@storelit/films'
 import { kits, MOCKUPS } from '@storelit/kits'
 import {
@@ -7,9 +18,9 @@ import {
   DEVICE_IDS,
   foldingCapture,
   foldingOf,
-  isTall,
   OPENS,
   parseProduct,
+  publicId,
   SCHEMA_VERSION,
 } from '@storelit/schema'
 import { Design, Layer, TALL, templatesFor, WIDE } from '@storelit/templates'
@@ -139,14 +150,54 @@ describe('the skill', () => {
   it('names every folding phone, with the angles it can have', () => {
     const text = read('changes.md')
     for (const id of DEVICE_IDS.filter((d) => foldingOf(d))) {
-      // The skill is installed from main while people have the last release, so the tall ones come into it with 0.3.0 (S8).
-      if (!isTall(id)) expect(text).toContain(`\`${id}\``)
+      expect(text).toContain(`\`${publicId(id)}\``)
       expect(anglesOf(id)).toEqual(foldingOf(id)!.isOpen ? [40, 180] : [0, 150])
     }
     expect(text).toMatch(/the outer screen is on from 0 \(shut\) to 150, the inner one from 40 to\s+180/)
     // In mockups and films it is one movement.
     expect(text).toContain(`up to ${OPENS} the outer screen is on, past ${OPENS} the inner one`)
     expect(text).toMatch(new RegExp(`opens to ${OPENS}, and with inner ones alone it shuts to ${OPENS + 1}\\b`))
+  })
+  it('explains languages and variants with changes that the app takes', () => {
+    const text = read('changes.md').split('## Languages and variants')[1]!.split('\n## ')[0]!
+    const change = (start: string) => {
+      const [, json] = text.match(new RegExp(`^storelit set Loam ${start}'(\\{.+\\})'$`, 'm')) ?? []
+      return JSON.parse(json!)
+    }
+    let product = parseProduct({
+      id: 'p',
+      schemaVersion: SCHEMA_VERSION,
+      revision: 0,
+      name: 'Loam',
+      tagline: '',
+      types: ['android'],
+      brand: { primary: '#112233', accent: '#445566' },
+      assets: [
+        {
+          id: 'scan',
+          kind: 'screenshot',
+          name: '1-scan.png',
+          file: `${'0'.repeat(64)}.png`,
+          hash: '0'.repeat(64),
+          mime: 'image/png',
+          width: 1080,
+          height: 2400,
+          orientation: 'portrait',
+          platform: 'android',
+        },
+      ],
+      documents: {},
+      cinematics: {},
+    })
+    product = applyChangeIn(withLanguage(product, 'de-DE', true), { language: 'de-DE' }, change('--language de-DE '))
+    expect(versionOf(product, { language: 'de-DE' }).missing).toEqual([])
+    product = applyChangeIn(applyChange(product, change('')), { variant: 'bold' }, change('--variant bold '))
+    expect(variantsOf(product)).toEqual(['bold'])
+    // How many a store tests is its rule, kept with its kit.
+    const tested = (id: string) => kits.find((k) => k.id === id)!.tests!.variants
+    expect(text).toContain(
+      `Google Play tests up to ${tested('play-store')} variants against the listing, the App Store up to ${tested('app-store')}.`,
+    )
   })
   it('holds nothing that an agent would fill in by itself', () => {
     for (const n of readdirSync(folder)) expect(read(n)).not.toMatch(/\$(ARGUMENTS|\d)/)
