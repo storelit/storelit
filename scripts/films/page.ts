@@ -43,6 +43,7 @@ const APPLE: Partial<Record<DeviceId, DeviceId>> = {
   phone: 'iphone-notch',
   'android-tablet': 'ipad',
   laptop: 'macbook-pro',
+  'galaxy-book': 'macbook-pro',
   'laptop-dark': 'macbook-air',
   monitor: 'imac',
   'android-fold': 'iphone-duo',

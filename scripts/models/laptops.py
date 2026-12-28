@@ -354,4 +354,124 @@ def black():
     return shape, [(LID, top), ((-OPEN, (0, -lh / 2 + 6, 4.4)), base)]
 
 
-DEVICES = {"macbook-pro": macbook_pro, "macbook-air": macbook_air, "laptop": xps, "laptop-dark": black}
+def book():
+    """The 14-inch Samsung Galaxy Book6 Pro: thin, with its keys in a dark well and a wide touch pad below them."""
+    w, d, thick, high = 314.2, 220.6, 4.0, 7.6
+    lh = 214.0
+    # 2880 x 1800 over 14.0 inches.
+    pw, ph = (n * 25.4 / (math.hypot(2880, 1800) / 14.0) for n in (2880, 1800))
+    beside = round((w - pw) / 2, 2)
+    above = 6.6
+    top = lid(w, lh, thick, 6.0, 0.8, (1.2, 1.2))
+    wide, row, rear = 272.0, 17.8, 14.0
+    deep = row * 5.62
+    keys = box(wide + 2.2, deep + 2.2, 2.6, 0, -rear - deep / 2)
+    touch = box(150, 90, 3.0, 0, -rear - deep - 8.0 - 45)
+    base = deck(w, d, high, 6.0, [keys.at(-0.2), touch.at(-0.13)], soft=(5.0, 3.6), top=0.5)
+    base += well(keys, 1.2, "dark", 0.2) + pc_keyboard(wide, -rear, row, 2.5, -0.05, -1.2, 0.62, 1.3) + pad(touch)
+    base += hinge(250, 2.3, 1.4, -1.6) + feet(w, d, high, 6.0, 18)
+    # Two USB-C and HDMI on the left, USB-A and the headphones on the right.
+    for y in (-20, -33):
+        base += side(slot(8.4, 2.6), w, y, -3.6)
+    base += side(slot(14.0, 4.4), w, -48, -3.6)
+    base += side(slot(12.0, 4.4), w, -24, -3.6, "right")
+    base += side(plate("chrome", circle(1.9, steps=24).p, 0.02) + dot("dark", 1.7, 0, 0, 0.03, 24), w, -44, -3.6, "right")
+    top += dot("iris", 1.2, 0, lh / 2 - above / 2, 0.3, 20) + dot("coat", 0.45, 0, lh / 2 - above / 2, 0.35, 12)
+    shape = {"size": [w, lh, thick], "edge": [beside, above, round(lh - ph - above, 2)]}
+    return shape, [(LID, top), ((-OPEN, (0, -lh / 2 + 6, 4.4)), base)]
+
+
+def macbook_neo():
+    """The 13-inch MacBook Neo. Its screen has round upper corners and no notch; its camera sits in the edge above it."""
+    w, d, thick, high = 297.5, 206.4, 4.0, 8.7
+    lh = 204.0
+    pw, ph = (n / 219 * 25.4 for n in (2408, 1506))
+    beside = round((w - pw) / 2, 2)
+    above = 10.0
+    top = lid(w, lh, thick, 10.0, soft=(1.5, 1.5))
+    keys = box(279, 114.3, 3.6, 0, -10.0 - 57.15)
+    touch = box(110.0, 70.0, 4.4, 0, -130.3 - 35.0)
+    base = deck(w, d, high, 10.0, [keys.at(-0.25), touch.at(-0.13)], soft=(5.5, 4.4), scoop=(50, 2.6, 3.0))
+    base += well(keys, 1.3, "dark") + apple_keyboard(-10.0) + pad(touch)
+    base += hinge(246, 3.0, 1.2, -1.6) + feet(w, d, high, 8.0, 22)
+    z = -3.6
+    for y in (-28, -42):
+        base += side(slot(8.8, 2.7), w, y, z)
+    base += side(plate("chrome", circle(1.95, steps=24).p, 0.02) + dot("dark", 1.75, 0, 0, 0.03, 24), w, -28, z, "right")
+    top += dot("iris", 1.2, 0, lh / 2 - above / 2, 0.3, 20) + dot("coat", 0.45, 0, lh / 2 - above / 2, 0.35, 12)
+    shape = {"size": [w, lh, thick], "edge": [beside, above, round(lh - ph - above, 2)], "round": [5.0, 0.0]}
+    return shape, [(LID, top), ((-OPEN, (0, -lh / 2 + 3.0, 3.0)), base)]
+
+
+def surface_laptop():
+    """The 13.8-inch Surface Laptop: a screen of 3:2, thin edges round it, and a deep base."""
+    w, d, thick, high = 301.0, 220.0, 4.6, 12.0
+    lh = 218.0
+    pw, ph = (n / 201 * 25.4 for n in (2304, 1536))
+    beside = round((w - pw) / 2, 2)
+    above = 7.4
+    top = lid(w, lh, thick, 7.0, 0.8, (1.2, 1.2))
+    wide, row, rear = 268.0, 17.8, 14.0
+    deep = row * 5.62
+    keys = box(wide + 2.2, deep + 2.2, 2.6, 0, -rear - deep / 2)
+    touch = box(135, 88, 3.0, 0, -rear - deep - 8.0 - 44)
+    base = deck(w, d, high, 7.0, [keys.at(-0.2), touch.at(-0.13)], soft=(6.0, 4.5), top=0.5)
+    base += well(keys, 1.2, "dark", 0.2) + pc_keyboard(wide, -rear, row, 2.5, -0.05, -1.2, 0.62, 1.3) + pad(touch)
+    base += hinge(260, 2.6, 1.5, -1.8) + feet(w, d, high, 6.5, 20)
+    for y in (-22, -36):
+        base += side(slot(8.4, 2.6), w, y, -5.0)
+    base += side(slot(12.0, 4.4), w, -52, -5.0)
+    base += side(plate("chrome", circle(1.9, steps=24).p, 0.02) + dot("dark", 1.7, 0, 0, 0.03, 24), w, -68, -5.0)
+    base += side(slot(16.0, 2.2), w, -40, -5.0, "right")
+    top += dot("iris", 1.2, 0, lh / 2 - above / 2, 0.3, 20) + dot("coat", 0.45, 0, lh / 2 - above / 2, 0.35, 12)
+    shape = {"size": [w, lh, thick], "edge": [beside, above, round(lh - ph - above, 2)]}
+    return shape, [(LID, top), ((-OPEN, (0, -lh / 2 + 6, 4.8)), base)]
+
+
+def surface_pro():
+    """The 13-inch Surface Pro with its keyboard: a tablet that leans on a stand from its back, and a thin keyboard that
+    lies flat in front of it. The stand is opened just so far that its foot is on the desk."""
+    w, lh, thick = 287.0, 209.0, 9.3
+    pw, ph = (n / 267 * 25.4 for n in (2880, 1920))
+    beside = round((w - pw) / 2, 2)
+    above = round((lh - ph) / 2, 2)
+    top = lid(w, lh, thick, 8.5, 0.8, (2.4, 2.4))
+    top += dot("iris", 1.3, 0, lh / 2 - above / 2, 0.3, 20) + dot("coat", 0.5, 0, lh / 2 - above / 2, 0.35, 12)
+    # Two USB-C on the left, the charger's port on the right.
+    for y in (-40, -56):
+        top += side(slot(8.4, 2.6), w, y, -thick / 2)
+    top += side(slot(16.0, 2.2), w, -50, -thick / 2, "right")
+    # The keyboard, 5 mm thick, as wide as the tablet.
+    d, high = 216.0, 5.0
+    wide, row, rear = 262.0, 17.0, 16.0
+    deep = row * 5.62
+    keys = box(wide + 2.0, deep + 2.0, 2.4, 0, -rear - deep / 2)
+    touch = box(118, 72, 3.0, 0, -rear - deep - 8.0 - 36)
+    base = deck(w, d, high, 6.0, [keys.at(-0.2), touch.at(-0.13)], soft=(2.5, 2.0), top=0.4)
+    base += well(keys, 1.0, "dark", 0.2) + pc_keyboard(wide, -rear, row, 2.4, -0.05, -1.0, 0.62, 1.2) + pad(touch)
+    at = (0, -lh / 2 + 1.0, 1.5)
+    # The stand: a plate from a hinge high on the back down to near its lower edge, turned out until it meets the desk.
+    hinge_y, length, plate_ = lh / 2 - 62.0, lh - 62.0 - 5.0, 0.9
+    stand = raised("body", box(w - 6, length, (0.01, 0.01, 6.0, 6.0), 0, -length / 2, 18), [(0, 0), (0.3, plate_)])
+    stand = [(role, p * (1, 1, -1), n * (1, 1, -1)) for role, p, n in stand]
+    a = math.radians(-OPEN)
+    rot = lambda v: np.array([v[0], v[1] * math.cos(a) - v[2] * math.sin(a), v[1] * math.sin(a) + v[2] * math.cos(a)])
+    normal = rot((0, 0, 1))
+    desk = rot((0, 0, -high)) + np.array(at)
+    def foot(b):
+        f = np.array((0, hinge_y - length * math.cos(b), -thick - length * math.sin(b)))
+        return float(normal @ (f - desk))
+    # The first angle at which it reaches the desk, as one opens it from shut.
+    lo = 0.0
+    while foot(lo + 0.01) > 0:
+        lo += 0.01
+    hi = lo + 0.01
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if foot(mid) > 0 else (lo, mid)
+    open_ = math.degrees((lo + hi) / 2)
+    shape = {"size": [w, lh, thick], "edge": [beside, above, round(lh - ph - above, 2)], "corner": 8.5}
+    return shape, [(LID, top), ((-OPEN, at), base), ((open_, (0, hinge_y, -thick)), stand)]
+
+
+DEVICES = {"macbook-pro": macbook_pro, "macbook-air": macbook_air, "laptop": xps, "laptop-dark": black, "galaxy-book": book, "macbook-neo": macbook_neo, "surface-laptop": surface_laptop, "surface-pro": surface_pro}

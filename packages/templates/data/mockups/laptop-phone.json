@@ -126,7 +126,8 @@
       "w": 0.476,
       "h": 0.5185,
       "frame": "window",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "pose": {
        "yaw": 11.3,
        "pitch": 6.4,
@@ -266,7 +267,8 @@
       "w": 0.6773,
       "h": 0.415,
       "frame": "window",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "pose": {
        "yaw": 11.3,
        "pitch": 3.4,
@@ -406,7 +408,8 @@
       "w": 0.7038,
       "h": 0.345,
       "frame": "window",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "pose": {
        "yaw": 9.4,
        "pitch": 1.3,

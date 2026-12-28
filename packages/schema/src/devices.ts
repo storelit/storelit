@@ -27,7 +27,7 @@ export interface DeviceLook {
   /** 0 is plastic, 1 polished metal. */
   metal: number
   /** What sits over the top of the screen, where captures leave the status bar empty. */
-  cut?: 'hole' | 'island' | 'notch'
+  cut?: 'hole' | 'island' | 'notch' | 'drop'
   keys?: string
 }
 /** Measures of what has no 3D model, as fractions of the shorter side of the front, except `bar`: of its width. */
@@ -75,6 +75,11 @@ export interface DeviceRecord {
   asked?: readonly Pixels[]
   /** Of a folding phone that is shut: the record with its inner screen on. */
   opens?: string
+  /**
+   * Of both screens of a folding phone that is tall when shut, like a phone, and nearly square when open. Presets for
+   * the wide ones, which are nearly square when shut, are not for these, unless one names them in `also`.
+   */
+  tall?: true
   /** The 3D model it is drawn from, in `packages/render/models`. Both screens of a folding phone are in one. */
   drawing?: string
   /**
@@ -99,6 +104,7 @@ const PHONES = [0.42, 0.57] as const
 const TABLETS = [0.6, 0.8] as const
 const WIDE_COVERS = [0.6, 0.72] as const
 const WIDE_INNERS = [1.25, 1.5] as const
+const TALL_INNERS = [0.85, 1.05] as const
 const LAPTOPS = [1.45, 1.8] as const
 const DISPLAYS = [1.45, 1.9] as const
 
@@ -223,6 +229,20 @@ export const DEVICES = {
     drawing: 'android-tablet',
     look: { body: '#6c7078', glass: BLACK, metal: 0.6 },
   },
+  // As large beside the Samsung Tab as it really is: the shorter sides are 208.5 and 187.8 mm. Its camera is in a small
+  // notch like a drop in a long side, above the screen when it is held sideways.
+  'tablet-ultra': {
+    is: 'samsung-tab-ultra',
+    name: 'Samsung Tab Ultra Style',
+    of: 'android',
+    family: 'tablet',
+    list: ['Tablets', 5],
+    screen: [1848, 2960],
+    takes: TABLETS,
+    scale: 208.5 / 187.8,
+    drawing: 'tablet-ultra',
+    look: { body: '#5d6169', glass: BLACK, metal: 0.6, cut: 'drop' },
+  },
   ipad: {
     is: 'ipad',
     name: 'Apple iPad Style',
@@ -318,6 +338,55 @@ export const DEVICES = {
     drawing: 'android-fold',
     look: { body: '#c3b8d0', glass: BLACK, metal: 0.55, cut: 'hole' },
   },
+  // The tall ones. Shut, they take a phone's captures.
+  'fold-ultra': {
+    is: 'samsung-fold-ultra',
+    name: 'Samsung Fold Ultra Style',
+    of: 'android',
+    family: 'cover',
+    list: ['Foldables', 3],
+    tall: true,
+    screen: [1080, 2520],
+    takes: PHONES,
+    opens: 'fold-ultra-open',
+    drawing: 'fold-ultra',
+    look: { body: '#3a3b40', glass: BLACK, metal: 0.6, cut: 'hole' },
+  },
+  'fold-ultra-open': {
+    is: 'samsung-fold-ultra',
+    name: 'Samsung Fold Ultra Style, open',
+    of: 'android',
+    family: 'inner',
+    tall: true,
+    screen: [2256, 2504],
+    takes: TALL_INNERS,
+    drawing: 'fold-ultra',
+    look: { body: '#3a3b40', glass: BLACK, metal: 0.6, cut: 'hole' },
+  },
+  'pixel-fold': {
+    is: 'google-pixel-fold',
+    name: 'Google Pixel Fold Style',
+    of: 'android',
+    family: 'cover',
+    list: ['Foldables', 4],
+    tall: true,
+    screen: [1080, 2342],
+    takes: PHONES,
+    opens: 'pixel-fold-open',
+    drawing: 'pixel-fold',
+    look: { body: '#4a5047', glass: BLACK, metal: 0.55, cut: 'hole' },
+  },
+  'pixel-fold-open': {
+    is: 'google-pixel-fold',
+    name: 'Google Pixel Fold Style, open',
+    of: 'android',
+    family: 'inner',
+    tall: true,
+    screen: [2076, 2152],
+    takes: TALL_INNERS,
+    drawing: 'pixel-fold',
+    look: { body: '#4a5047', glass: BLACK, metal: 0.55, cut: 'hole' },
+  },
   'macbook-pro': {
     is: 'macbook-pro',
     name: 'MacBook Pro Style',
@@ -342,13 +411,25 @@ export const DEVICES = {
     drawing: 'macbook-air',
     look: { body: '#c5d3dc', glass: BLACK, metal: 0.55, keys: '#17181a', cut: 'notch' },
   },
+  // No notch, so a capture for the store is of the whole screen.
+  'macbook-neo': {
+    is: 'macbook-neo',
+    name: 'MacBook Neo Style',
+    of: 'apple',
+    family: 'laptop',
+    list: ['Laptops', 3],
+    screen: [2408, 1506],
+    takes: LAPTOPS,
+    drawing: 'macbook-neo',
+    look: { body: '#d0d1d4', glass: BLACK, metal: 0.55, keys: '#17181a' },
+  },
+  // The Dell and Razer laptops are no longer offered. Projects that have them still show them.
   laptop: {
     is: 'dell-xps',
     name: 'Dell XPS Style',
     of: 'any',
     family: 'laptop',
-    list: ['Laptops', 3],
-    usual: true,
+    hidden: true,
     screen: [2880, 1800],
     takes: LAPTOPS,
     drawing: 'laptop',
@@ -359,11 +440,49 @@ export const DEVICES = {
     name: 'Razer Blade Style',
     of: 'any',
     family: 'laptop',
-    list: ['Laptops', 4],
+    hidden: true,
     screen: [2560, 1600],
     takes: LAPTOPS,
     drawing: 'laptop-dark',
     look: { body: '#2a2b2e', glass: BLACK, metal: 0.45, keys: '#0e0f11' },
+  },
+  // The Galaxy Book6 Pro of 14 inches, in place of both. Where a dark laptop stood, presets give it a dark grey body.
+  'galaxy-book': {
+    is: 'samsung-book',
+    name: 'Samsung Galaxy Book Style',
+    of: 'any',
+    family: 'laptop',
+    list: ['Laptops', 4],
+    usual: true,
+    screen: [2880, 1800],
+    takes: LAPTOPS,
+    drawing: 'galaxy-book',
+    look: { body: '#c8cacd', glass: BLACK, metal: 0.55, keys: '#1d1e21' },
+  },
+  // The 13.8-inch one. The 15-inch has a screen of the same shape.
+  'surface-laptop': {
+    is: 'surface-laptop',
+    name: 'Microsoft Surface Laptop Style',
+    of: 'any',
+    family: 'laptop',
+    list: ['Laptops', 5],
+    screen: [2304, 1536],
+    takes: LAPTOPS,
+    sizes: [[3270, 2180]],
+    drawing: 'surface-laptop',
+    look: { body: '#d6d5d2', glass: BLACK, metal: 0.5, keys: '#cbcac6' },
+  },
+  // The 13-inch one, leaning on its stand, with its keyboard in front of it.
+  'surface-pro': {
+    is: 'surface-pro',
+    name: 'Microsoft Surface Pro Style',
+    of: 'any',
+    family: 'laptop',
+    list: ['Laptops', 6],
+    screen: [2880, 1920],
+    takes: LAPTOPS,
+    drawing: 'surface-pro',
+    look: { body: '#d6d5d2', glass: BLACK, metal: 0.5, keys: '#2b2c30' },
   },
   imac: {
     is: 'imac',
@@ -424,6 +543,13 @@ export const shutOf = (id: DeviceId): DeviceId => foldingOf(id)?.shut ?? id
 /** What people and agents call a device. Both screens of a folding phone have one name. */
 export const publicId = (id: DeviceId): string => DEVICES[id].is
 export const isHidden = (id: DeviceId) => !!recordOf(id).hidden
+/** A folding phone that is tall when shut. See `tall`. */
+export const isTall = (id: DeviceId) => !!recordOf(id).tall
+/**
+ * The kind of device that a capture from it is like: the outer screen of a tall foldable is a phone's. Captures of one
+ * kind help out on another device of that kind.
+ */
+export const kindOf = (id: DeviceId): Shape => (isTall(id) && shapeOf(id) === 'cover' ? 'phone' : shapeOf(id))
 /** The devices to choose from, as they stand on a list. A folding phone is there once. */
 export const DEVICE_GROUPS = LISTS.map((name) => ({
   name,
@@ -531,7 +657,9 @@ const WIDE = 1.2
 /** Whether a capture turns the device by a quarter. An open foldable is wide by itself, so an upright one turns it. */
 export const isTurned = (id: DeviceId, aspect: number) => {
   const shape = shapeOf(id)
-  return shape === 'inner' ? aspect < 1 / WIDE : shape !== 'desktop' && aspect > WIDE
+  if (shape !== 'inner') return shape !== 'desktop' && aspect > WIDE
+  // The inner screen of a tall foldable is a little higher than wide, so any wide capture turns it.
+  return isTall(id) ? aspect > 1 : aspect < 1 / WIDE
 }
 /** Width / height of a window without a page in it. */
 const WINDOW = 1.55

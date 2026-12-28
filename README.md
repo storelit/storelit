@@ -71,8 +71,8 @@ does closing a private window. The app keeps them as ordinary files instead. Mor
 ![Four realistic mockups: a laptop on a concrete block, a phone in the shade of leaves, a laptop close up in the dark, and three phones among terracotta blocks](docs/images/studio.webp)
 
 The devices are our own drawings of phones, tablets and computers that were on sale in December 2026, without logos, so no picture
-or film needs a credit. A device keeps its real shape whatever is on its screen. The two folding phones, drawn after the iPhone Duo and
-the Galaxy Z Fold8, open and close as far as you like, with a screenshot of its own on each screen, and have mockups and films made for them. Apple's marketing guidelines ask for Apple's own device pictures and
+or film needs a credit. A device keeps its real shape whatever is on its screen. The four folding phones, drawn after the iPhone Duo,
+the Galaxy Z Fold8 and Fold8 Ultra and the Pixel 11 Pro Fold, open and close as far as you like, with a screenshot of its own on each screen, and have mockups and films made for them. Apple's marketing guidelines ask for Apple's own device pictures and
 object to 3D models, so the app says so wherever one is used. Store and launch kits can also be made without devices.
 
 ## Change things yourself
@@ -171,4 +171,5 @@ of the noise remover keep their own licences, which come with the build in `lice
 `packages/render/weights/LICENSE`.
 
 The devices show products of their makers, who have nothing to do with Storelit. Apple, iPhone, iPad, MacBook and iMac are trademarks
-of Apple Inc., Pixel of Google LLC, Samsung and Galaxy of Samsung Electronics, Dell and XPS of Dell Inc., and Razer and Blade of Razer Inc.
+of Apple Inc., Pixel of Google LLC, Samsung and Galaxy of Samsung Electronics, Microsoft and Surface of Microsoft
+Corporation, Dell and XPS of Dell Inc., and Razer and Blade of Razer Inc.

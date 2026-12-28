@@ -2,7 +2,7 @@
  * The projects of the web version, in the browser. It answers as the server does (`apps/server/src/store.ts`), so that
  * the interface need not know which of the two it talks to.
  */
-import { ASSET_NAME, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
+import { ASSET_NAME, filesOf, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
 import { KIT_NAME, TEMPLATE_ID, type Template, TemplateSchema } from '@storelit/templates/schema'
 import { ApiError, type ExportFolders, type Opened, type ProjectEntry, typeOfExport } from '../contract'
 import type { Disk, Records } from './disk'
@@ -103,7 +103,7 @@ export function createProjects(disk: Disk) {
         )
         let copy = 'Copy'
         for (let n = 2; taken.has(copy); n++) copy = `Copy ${n}`
-        const files = [...new Set(product.assets.map((a) => a.file))]
+        const files = filesOf(product)
         await r.put('projects', [product.id], { id: product.id, product, changed: now(), copy, files })
         return { id: product.id, folder: copy }
       })

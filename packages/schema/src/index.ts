@@ -156,6 +156,52 @@ export const FilmDocument = z.strictObject({
 })
 export type FilmDocument = z.infer<typeof FilmDocument>
 
+/**
+ * A language as a BCP 47 tag, the way the stores name them: `de-DE`, `pt-BR`, `es-419`, `zh-Hans`. Folders of exports
+ * are named by it, so it is kept as the stores write it.
+ */
+export const LanguageTag = z
+  .string()
+  .regex(
+    /^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$/,
+    'Give a language as the stores name it, such as de-DE, fr, pt-BR, es-419 or zh-Hans.',
+  )
+export type LanguageTag = z.infer<typeof LanguageTag>
+/** The words about one capture. An empty one says nothing there, on purpose. */
+export const Words = z.strictObject({ headline: z.string().optional(), subline: z.string().optional() })
+export type Words = z.infer<typeof Words>
+/** The project in one more language: its words, and captures of the product in that language. */
+export const Language = z.strictObject({
+  tagline: z.string().optional(),
+  /** Id of a capture to its words in this language. */
+  words: z.record(z.string(), Words).default({}),
+  /**
+   * Id of a capture to one that shows the same screen in this language. It takes that capture's place in every picture of
+   * this language, and is seen nowhere else.
+   */
+  captures: z.record(z.string(), Asset).default({}),
+})
+export type Language = z.infer<typeof Language>
+/** A name of a variant, which is also the name of its folder of exports. */
+export const VariantName = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'Name a variant with small letters, digits and dashes, such as bold-claims.')
+/**
+ * Another version of the project's store pictures, to test against them or for a listing of its own. It holds only what
+ * differs: a kit that it does not name, and words it does not change, are those of the project.
+ */
+export const Variant = z.strictObject({
+  /** What it tries, in a few words, for whoever reads it later. */
+  about: z.string().default(''),
+  /** Kit id to that kit as this variant has it, whole. */
+  documents: z.record(z.string(), KitDocument).default({}),
+  /** Id of a capture to its words in the project's own language, where this variant says something else. */
+  words: z.record(z.string(), Words).default({}),
+  /** Language, then id of a capture, to its words there in this variant. */
+  languages: z.record(z.string(), z.record(z.string(), Words)).default({}),
+})
+export type Variant = z.infer<typeof Variant>
+
 export const Product = z.strictObject({
   id: Id,
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -169,6 +215,12 @@ export const Product = z.strictObject({
   assets: z.array(Asset),
   documents: z.record(z.string(), KitDocument),
   cinematics: FilmDocument,
+  /** The language of its words and captures, where someone said. */
+  language: LanguageTag.optional(),
+  /** More languages, by tag. Absent when there are none, so older versions of the app still read the project. */
+  languages: z.record(LanguageTag, Language).optional(),
+  /** Variants of the store pictures, by name. Absent when there are none, as above. */
+  variants: z.record(VariantName, Variant).optional(),
 })
 export type Product = z.infer<typeof Product>
 
@@ -186,6 +238,13 @@ export const newProduct = (id: string, about: Pick<Product, 'name' | 'tagline' |
     documents: {},
     cinematics: {},
   })
+/** Every file the project keeps, those of captures in its other languages included. */
+export const filesOf = (product: Product): string[] => [
+  ...new Set([
+    ...product.assets.map((a) => a.file),
+    ...Object.values(product.languages ?? {}).flatMap((l) => Object.values(l.captures).map((a) => a.file)),
+  ]),
+]
 /** What an original file is called where it is kept: the SHA-256 of what is in it, and its type. */
 export const ASSET_NAME = /^[0-9a-f]{64}\.(png|jpg|webp|gif|svg|mp4|webm|mov)$/
 

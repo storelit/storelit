@@ -161,7 +161,7 @@ test('what is close to the camera can be taken hold of too, and in a film nothin
   await page.getByRole('button', { name: 'Create and add assets' }).click()
   await page.getByLabel('Drop everything here').setInputFiles(['fixtures/desktop-1.png'])
   await expect(page.getByTestId('asset')).toHaveCount(1)
-  await toDevice(page, 'Mockups', 'Dell XPS Style', 'Close at night')
+  await toDevice(page, 'Mockups', 'Samsung Galaxy Book Style', 'Close at night')
   await expect(onPicture(page)).toBeVisible({ timeout: 120_000 })
   await page.mouse.click(...(await middleOf(page, 'Laptop')))
   await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible()
@@ -173,7 +173,7 @@ test('what is close to the camera can be taken hold of too, and in a film nothin
   await expect.poll(() => read(page, 'Turn')).not.toBe(from)
 
   await toArea(page, 'Cinematics')
-  await toDevice(page, 'Cinematics', 'Dell XPS Style', 'Desk')
+  await toDevice(page, 'Cinematics', 'Samsung Galaxy Book Style', 'Desk')
   await expect(page.locator('[data-testid=film][data-frame]')).toBeVisible({ timeout: 60_000 })
   await expect(onPicture(page)).toBeVisible({ timeout: 60_000 })
   await expect(page.getByRole('button', { name: 'Turn laptop' })).toHaveCount(0)

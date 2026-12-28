@@ -9,10 +9,10 @@ import {
   emptyOn,
   foldingOf,
   isHidden,
+  kindOf,
   type Product,
   parseProduct,
   SCHEMA_VERSION,
-  shapeOf,
 } from '@storelit/schema'
 import { templatesFor } from '@storelit/templates'
 import { describe, expect, it } from 'vitest'
@@ -103,7 +103,7 @@ describe('a new capture', () => {
       file('b.png', [1920, 1080]),
       file('c.png', [1300, 1000]),
     )
-    expect(desk.assets.map((a) => a.device)).toEqual(['laptop', 'monitor', 'window'])
+    expect(desk.assets.map((a) => a.device)).toEqual(['galaxy-book', 'monitor', 'window'])
   })
   it('never lands on a device of another platform', () => {
     // An iPhone 13 mini and a Galaxy S26 both have 1080 × 2340.
@@ -165,10 +165,10 @@ describe('a new capture', () => {
     const [wide, tall] = p.assets
     const after = (id: string, ...to: ('android' | 'ios' | undefined)[]) =>
       to.reduce((now, platform) => withPlatform(now, id, platform), p).assets.find((a) => a.id === id)!.device
-    expect(wide!.device).toBe('laptop')
+    expect(wide!.device).toBe('galaxy-book')
     expect(after(wide!.id, 'android')).toBe('android-tablet')
     expect(after(wide!.id, 'ios')).toBe('ipad')
-    expect(after(wide!.id, 'ios', undefined)).toBe('laptop')
+    expect(after(wide!.id, 'ios', undefined)).toBe('galaxy-book')
     expect(after(tall!.id, 'ios')).toBe('iphone-pro')
     // One that someone chose stays where it can be from there.
     const square = withDevice(p, tall!.id, 'android-square')
@@ -234,7 +234,7 @@ describe('a device in a film or mockup', () => {
           const shown = media[d.slot]
           const own = capturesOf(p, d.device)
           if (own.length) expect(own, `${f.id} with ${device}`).toContain(shown)
-          else expect(shown && shapeOf(shown.device!), `${f.id} with ${device}`).toBe(shown && shapeOf(d.device))
+          else expect(shown && kindOf(shown.device!), `${f.id} with ${device}`).toBe(shown && kindOf(d.device))
         }
       }
   })
@@ -270,32 +270,33 @@ describe('a device in a film or mockup', () => {
     expect(shows(back, 'hero').files).toEqual(['pro-2.png'])
   })
   it('counts as its own only captures that fill its screen to the pixel, and is lent others', () => {
+    // 2560 × 1600, which the Razer laptop had and which no device on the list has now.
     const desk = bring(empty('web'), file('page.png', size('laptop-dark')))
     const n = (id: DeviceId) => capturesOf(desk, id).length
-    expect(['laptop', 'laptop-dark', 'macbook-air', 'monitor', 'window'].map((id) => n(id as DeviceId))).toEqual([
-      1, 1, 0, 0, 1,
-    ])
+    expect(
+      ['galaxy-book', 'laptop', 'laptop-dark', 'macbook-air', 'monitor', 'window'].map((id) => n(id as DeviceId)),
+    ).toEqual([1, 1, 1, 0, 0, 1])
     const lent = (id: DeviceId) => capturesLent(desk, id).map((a) => a.name)
-    expect(['laptop', 'macbook-air', 'monitor', 'ipad'].map((id) => lent(id as DeviceId))).toEqual([
+    expect(['galaxy-book', 'macbook-air', 'monitor', 'ipad'].map((id) => lent(id as DeviceId))).toEqual([
       [],
       ['page.png'],
       ['page.png'],
       [],
     ])
     // The one it was made with stays, as nothing is wrong with it.
-    expect(shows(desk, 'desk').on).toEqual(['laptop'])
+    expect(shows(desk, 'desk').on).toEqual(['galaxy-book'])
   })
   it('shows its own before those that it could share', () => {
     const desk = bring(
       empty('web'),
-      file('silver.png', size('laptop')),
+      file('silver.png', size('galaxy-book')),
       file('mac.png', size('imac')),
-      file('black.png', size('laptop-dark')),
+      file('black.png', size('macbook-air')),
       file('big.png', size('monitor')),
       file('page.png', [1600, 1200]),
     )
     const names = (id: DeviceId) => capturesOf(desk, id).map((a) => a.name)
-    expect(['laptop', 'laptop-dark', 'imac', 'monitor', 'window'].map((id) => names(id as DeviceId))).toEqual([
+    expect(['galaxy-book', 'macbook-air', 'imac', 'monitor', 'window'].map((id) => names(id as DeviceId))).toEqual([
       ['silver.png'],
       ['black.png'],
       ['mac.png'],

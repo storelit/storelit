@@ -248,7 +248,8 @@
       "w": 0.54,
       "h": 0.8,
       "frame": "window",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "pose": {
        "yaw": -30,
        "pitch": -18,

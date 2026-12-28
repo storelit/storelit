@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { CINEMATICS, type Film, FilmSchema, STUDIO } from '@storelit/films/schema'
 import { MOCKUPS } from '@storelit/kits'
-import { ASSET_NAME, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
+import { ASSET_NAME, filesOf, isCapture, newProduct, type Product, parseProduct } from '@storelit/schema'
 import { KIT_NAME, TEMPLATE_ID, type Template, TemplateSchema } from '@storelit/templates/schema'
 import { unzipSync } from 'fflate'
 
@@ -22,8 +22,13 @@ export class Fail extends Error {
 const EXPORT_NAME = /^(?!\.)[a-z0-9._-]{1,80}\.(png|txt|mp4)$/
 /** What an export of a kit replaces. Kits write no videos, so one found there is the user's own. */
 const KIT_FILE = /^(?!\.)[a-z0-9._-]{1,80}\.(png|txt)$/
-/** A folder below `exports`: a kit, and for mockups and films their device in it. */
-const EXPORT_FOLDER = /^[a-z0-9-]{1,40}(\/[a-z0-9-]{1,40})?$/
+const SEGMENT = '[a-z0-9-]{1,40}'
+const LANGUAGE = '[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?'
+/**
+ * A folder below `exports`: a kit, and for mockups and films their device in it. A kit's variants and languages are below
+ * it, as in `play-store/de-DE`, `play-store/variants/bold` and `play-store/variants/bold/de-DE`.
+ */
+const EXPORT_FOLDER = new RegExp(`^${SEGMENT}(?:/${SEGMENT}|(?:/variants/${SEGMENT})?(?:/${LANGUAGE})?)$`)
 /** A film's id is part of the names of the files it makes, so it is shorter. */
 const FILM_ID = /^my-[a-z0-9-]{1,57}$/
 const isStaged = (kit: string) => kit === CINEMATICS || kit === STUDIO
@@ -284,7 +289,7 @@ export function createStore(home: string) {
       let folder = `${from} copy`
       for (let n = 2; await exists(folder); n++) folder = `${from} copy ${n}`
       await mkdir(folder)
-      for (const file of new Set(product.assets.map((a) => a.file)))
+      for (const file of filesOf(product))
         await copyFile(
           await inside(from, ['assets'], file),
           await inside(folder, ['assets'], file),
@@ -355,9 +360,9 @@ export function createStore(home: string) {
       })
     },
     /** Ends an export: files of earlier ones that are not in this one go. `files` are on disk by now. */
-    async finishExport(id: string, kit: string, files: unknown) {
-      if (!KIT_NAME.test(kit)) throw new Fail(400, 'Bad kit name.')
-      const dir = dirname(await inside(await folderOf(id), ['exports', kit], 'x.png'))
+    async finishExport(id: string, where: string, files: unknown) {
+      if (!EXPORT_FOLDER.test(where)) throw new Fail(400, 'Bad kit name.')
+      const dir = dirname(await inside(await folderOf(id), ['exports', ...where.split('/')], 'x.png'))
       const there = await readdir(dir)
       if (!Array.isArray(files) || !files.length || !files.every((f) => there.includes(f)))
         throw new Fail(400, 'The new files are not all there, so the old ones stay.')
@@ -378,7 +383,9 @@ export function createStore(home: string) {
         const list: ExportedFile[] = []
         for (const name of await contents(dir)) {
           const info = await lstat(join(dir, name))
-          if (info.isDirectory() && path.length < 2 && KIT_NAME.test(name)) times.push(...(await look([...path, name])))
+          const inner = [...path, name].join('/')
+          if (info.isDirectory() && (path.length ? EXPORT_FOLDER.test(inner) : KIT_NAME.test(name)))
+            times.push(...(await look([...path, name])))
           else if (path.length && info.isFile() && EXPORT_NAME.test(name)) {
             times.push(info.mtimeMs)
             list.push({ name, size: info.size, at: info.mtime.toISOString() })

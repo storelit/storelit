@@ -12,7 +12,9 @@ import {
   isCapture,
   isFolding,
   isHidden,
+  isTall,
   isWindow,
+  kindOf,
   type LayerEdit,
   type Product,
   recordOf,
@@ -146,7 +148,7 @@ function isOtherSystem(asset: Asset, device: DeviceId) {
  * like it, first of the same system. They are of one device, as those of two show the same pages twice.
  */
 function lentTo(device: DeviceId, all: readonly Asset[]): Asset[] {
-  const fits = all.filter((a) => a.device && shapeOf(a.device) === shapeOf(device) && fitsOn(a, device))
+  const fits = all.filter((a) => a.device && kindOf(a.device) === kindOf(device) && fitsOn(a, device))
   const near = fits.filter((a) => !isOtherSystem(a, device))
   const from = near.length ? near : fits
   const off = (a: Asset) => emptyOn(device, a.width / a.height)
@@ -176,7 +178,7 @@ export function capturesToPick(product: Product, all: readonly Asset[], place: S
   const far = (a: Asset) =>
     isFrom(product, a, device)
       ? 0
-      : !a.device || shapeOf(a.device) !== shapeOf(device)
+      : !a.device || kindOf(a.device) !== kindOf(device)
         ? 3
         : isOtherSystem(a, device)
           ? 2
@@ -208,7 +210,7 @@ const sizeOf = (screen: readonly [number, number]) => `${screen[0]} × ${screen[
 /** For people: what to bring for a device that has no capture. Any of its kind will do, and one of its size is best. */
 export function neededOn(device: DeviceId, what = 'screenshot') {
   const { screen } = recordOf(device)
-  return `needs ${KINDS[shapeOf(device)](what)}${screen ? `, ideally ${sizeOf(screen)}` : ''}`
+  return `needs ${KINDS[kindOf(device)](what)}${screen ? `, ideally ${sizeOf(screen)}` : ''}`
 }
 /** For people: why a capture cannot be on a device, after the name of the file. */
 export function unfitOn({ width, height }: Asset, device: DeviceId) {
@@ -322,7 +324,8 @@ export const mayShowDevice = (artifact: Pick<Artifact, 'forbid'>) => !artifact.f
 export const standsIn = (own: DeviceId, device: DeviceId) =>
   shapeOf(own) === shapeOf(device) || !(isFolding(shapeOf(own)) || isFolding(shapeOf(device)))
 /** Devices of about the same size, which can take the place of one in any mockup or film. */
-export const alikeIn3d = (device: DeviceId) => DEVICE_IDS.filter((id) => familyOf(id) === familyOf(device))
+export const alikeIn3d = (device: DeviceId) =>
+  DEVICE_IDS.filter((id) => familyOf(id) === familyOf(device) && isTall(id) === isTall(device))
 /** How much larger another device must be drawn in the same box to look as big as the one it replaces. */
 export function swapScale(box: { w: number; h?: number }, from: DeviceId, to: DeviceId) {
   const size = (id: DeviceId) => {

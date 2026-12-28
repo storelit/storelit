@@ -170,10 +170,10 @@ describe('the tools', () => {
       kind: 'simple',
       for: ['google-pixel', 'samsung-ultra', 'samsung-base', 'iphone-pro', 'iphone', 'iphone-air', 'iphone-notch'],
     })
-    expect((await of(mockups, 'every-screen')).for).toEqual(expect.arrayContaining(['iphone', 'ipad', 'dell-xps']))
+    expect((await of(mockups, 'every-screen')).for).toEqual(expect.arrayContaining(['iphone', 'ipad', 'samsung-book']))
     expect(await of(mockups, 'fold-night-open')).toMatchObject({
       kind: 'realistic',
-      for: ['apple-duo', 'samsung-fold'],
+      for: ['apple-duo', 'samsung-fold', 'samsung-fold-ultra', 'google-pixel-fold'],
       layout: 'for open phones; with none past 90 degrees it is fold-night',
     })
     expect(await of({ what: 'films' }, 'fold-podium')).toMatchObject({
@@ -182,7 +182,7 @@ describe('the tools', () => {
     })
     expect(await of({ what: 'devices' }, 'ipad')).toMatchObject({
       captures: '2064×2752',
-      shares: ['samsung-tab', 'ipad-11', 'ipad-mini'],
+      shares: ['samsung-tab', 'samsung-tab-ultra', 'ipad-11', 'ipad-mini'],
     })
     const { data: made } = await call('create', { name: 'Kinds', type: ['android'] })
     const set = (kits: object) => call('set', { project: made.id, change: { kits } })

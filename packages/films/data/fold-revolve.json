@@ -24,6 +24,7 @@
    "id": "phone",
    "place": {},
    "device": "android-fold",
+   "also": ["fold-ultra", "pixel-fold"],
    "slot": "cover.1"
   }
  ],

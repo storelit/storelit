@@ -22,6 +22,8 @@ const Picture = {
   screen: z.enum(['phone', 'tablet', 'cover', 'inner']).optional(),
   /** Pictures that most products do not need: left out until there is a fitting screenshot from that kind of screen. */
   whenCaptured: z.boolean().optional(),
+  /** The store takes these once, for every language, so a version in another language leaves them out. */
+  oneLanguage: z.boolean().optional(),
   /** Pictures with the same name go to one section of the store, which takes them only with the least of each. */
   set: z.string().optional(),
   file: z.string().regex(/^[a-z0-9{}._-]+\.png$/),
@@ -47,6 +49,12 @@ export const KitSchema = z.strictObject({
   devices: z.array(z.string()).min(1).optional(),
   /** What the store says about devices in its pictures, shown while they are switched on. */
   deviceNote: z.strictObject({ text: z.string(), source: z.url(), checkedOn: z.iso.date() }).optional(),
+  /** What the store does with pictures in other languages. */
+  languages: z.strictObject({ text: z.string(), source: z.url(), checkedOn: z.iso.date() }).optional(),
+  /** How many versions of its pictures the store tests against the listing at once, and what else takes them. */
+  tests: z
+    .strictObject({ variants: z.number().int().positive(), text: z.string(), source: z.url(), checkedOn: z.iso.date() })
+    .optional(),
   artifacts: z.array(StoreArtifact).min(1),
 })
 export type StoreKit = z.infer<typeof KitSchema>

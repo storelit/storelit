@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { chromium, expect, test } from '@playwright/test'
@@ -93,6 +93,82 @@ test('the command line makes a project, changes it and exports, with no window',
   expect(still.exports[0].light).toBe('quick')
   expect(existsSync(still.exports[0].files[0])).toBe(true)
   expect(profiles()).toEqual([])
+})
+
+test('one command writes a kit in every language and variant, each in a folder of its own', async () => {
+  await json('create', 'Fern', '--type', 'android', '--tagline', 'Know your soil')
+  await json('add', 'Fern', 'fixtures/samples/loam')
+  const words = (headline: string, more = {}) =>
+    JSON.stringify({
+      captures: { 'phone-1-today.png': { headline }, 'phone-2-plants.png': { headline: `${headline} 2` } },
+      ...more,
+    })
+  await json('set', 'Fern', words('Know your plants'))
+  const set = await json(
+    'set',
+    'Fern',
+    '--language',
+    'de-DE',
+    words('Kenne deine Pflanzen', { tagline: 'Kenne deinen Boden' }),
+  )
+  expect(set.version.missing).toEqual([])
+  // A German screen, under the name of the one it translates.
+  const de = join(work, 'de')
+  mkdirSync(de)
+  copyFileSync('fixtures/samples/loam/phone-3-detail.png', join(de, 'phone-1-today.png'))
+  const { added } = await json('add', 'Fern', de, '--language', 'de-DE')
+  expect(added).toEqual([{ name: 'phone-1-today.png', kind: 'screenshot', replaced: false }])
+
+  await json('set', 'Fern', JSON.stringify({ variants: { bold: { about: 'Benefit first' } } }))
+  await json(
+    'set',
+    'Fern',
+    '--variant',
+    'bold',
+    JSON.stringify({ captures: { 'phone-1-today.png': { headline: 'Grow more' } } }),
+  )
+  const half = await storelit(['export', 'Fern', 'play-store', '--language', 'all', '--variant', 'main,bold', '--json'])
+  expect(half.code).toBe(1)
+  const missed = JSON.parse(half.out).exports.find((e: { version?: string }) => e.version === 'variant bold, de-DE')
+  expect(missed.files).toEqual([])
+  expect(missed.issues[0].message).toMatch(/headline of phone-1-today.png in de-DE/)
+
+  await json(
+    'set',
+    'Fern',
+    '--variant',
+    'bold',
+    '--language',
+    'de-DE',
+    JSON.stringify({ captures: { 'phone-1-today.png': { headline: 'Mehr ernten' } } }),
+  )
+  const [checked] = await json('check', 'Fern', 'play-store', '--language', 'de-DE', '--variant', 'bold')
+  expect(checked.version.folder).toBe('exports/play-store/variants/bold/de-DE')
+  expect(JSON.stringify(checked.pictures)).toContain('Mehr ernten')
+  expect(JSON.stringify(checked.pictures)).not.toContain('Grow more')
+
+  const { ok, exports } = await json('export', 'Fern', 'play-store', '--language', 'all', '--variant', 'main,bold')
+  expect(ok).toBe(true)
+  const folders = exports.map((e: { folder: string }) => e.folder.split('/exports/')[1])
+  expect(folders).toEqual([
+    'play-store',
+    'play-store/de-DE',
+    'play-store/variants/bold',
+    'play-store/variants/bold/de-DE',
+  ])
+  for (const e of exports) expect(e.files.length).toBeGreaterThan(0)
+  // Each folder has pictures of its own, and the project's own stay where they were.
+  const shot = (folder: string) => readFileSync(join(folder, 'phone-01.png'))
+  const [own, german, bold, boldGerman] = exports.map((e: { folder: string }) => shot(e.folder))
+  for (const other of [german, bold, boldGerman]) expect(Buffer.compare(own, other)).not.toBe(0)
+  expect(Buffer.compare(german, boldGerman)).not.toBe(0)
+
+  const shown = await json('show', 'Fern')
+  expect(shown.languages).toEqual([{ tag: 'de-DE', captures: 1, missing: [] }])
+  expect(shown.variants).toEqual([{ name: 'bold', about: 'Benefit first', kits: [], words: 1 }])
+  const refused = await storelit(['export', 'Fern', 'mockups', '--language', 'de-DE'])
+  expect(refused.code).toBe(1)
+  expect(refused.err).toMatch(/store and launch kits/)
 })
 
 test('one mockup on two devices keeps two sets of changes and writes two files', async () => {

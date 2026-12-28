@@ -59,7 +59,7 @@ test('mockups and films need no kit, and each device shows captures of its own f
   await expect(page.getByRole('main')).toContainText(
     'No captures of its own, so it shows those of Apple iPad Style. Ideal: 1752 × 2800',
   )
-  await toDevice(page, 'Mockups', 'Dell XPS Style')
+  await toDevice(page, 'Mockups', 'Samsung Galaxy Book Style')
   await expect(page.getByRole('main')).toContainText('No captures yet. Add some, ideally 2880 × 1800')
 
   await toDevice(page, 'Cinematics', 'Apple iPad Style')

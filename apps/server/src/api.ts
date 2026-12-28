@@ -91,8 +91,9 @@ export function createApi(store: Store, token: string, agent?: Agent) {
     } else if (a === 'exports' && b) {
       // The folder may be one in another: `mockups/iphone`.
       const path = url.pathname.split('/').slice(5).map(decodeURIComponent)
+      // Ending one names only a folder, which may be a language of a variant: `play-store/variants/bold/de-DE`.
+      if (method === 'POST') return store.finishExport(project, path.join('/'), (await json(req)).files)
       const file = path.length > 1 ? path.pop() : undefined
-      if (method === 'POST') return store.finishExport(project, b, (await json(req)).files)
       if (method === 'PUT' && file) return store.writeExport(project, path.join('/'), file, req)
       if (method === 'GET' && file) return new Sent(await store.exportedFile(project, path.join('/'), file))
     }

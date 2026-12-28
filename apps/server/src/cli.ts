@@ -10,7 +10,9 @@ import {
   alikeIn3d,
   applyChange,
   applyChangeAt,
+  applyChangeIn,
   byName,
+  capturedIn,
   capturesLent,
   describeAt,
   describeFilm,
@@ -24,6 +26,7 @@ import {
   type Fitted,
   filmDocument,
   filmOf,
+  folderFor,
   hasScreen,
   heldInWords,
   inForce,
@@ -31,10 +34,12 @@ import {
   isAddress,
   isChangedAt,
   isDesign,
+  isOwnLanguage,
   known,
   knownKit,
   type Looked,
   laidOut,
+  languagesOf,
   lasting,
   listFilms,
   listScenes,
@@ -67,9 +72,16 @@ import {
   templatesOf,
   textsOf,
   titleOf,
+  type Version,
+  variantsOf,
+  versionInWords,
+  versionOf,
+  versionsAsked,
   withAsset,
   withChosen,
   withDevice,
+  withLanguage,
+  withLanguageCapture,
 } from '@storelit/core'
 import {
   allFilms,
@@ -161,6 +173,19 @@ Projects
   set <project> [address] <change>  Change its data. <change> is JSON, a JSON file, or - for standard input. With an
                                    address it is about that preset on that device, and no other.
 
+Languages and variants, for store and launch kits
+  set <project> --language <tag> <change>  The words in another language, such as de-DE: "captures" with their headline
+                                   and subline, and "tagline". The language is added with its first words.
+  add <project> <files> --language <tag>  Captures of the product in that language. Each takes the place of the screenshot
+                                   of the same name in that language's pictures.
+  set <project> --variant <name> <change>  Another version of the store pictures, made first with
+                                   {"variants": {"<name>": {"about": "what it tries"}}}. It changes "kits" and the words
+                                   in "captures", and holds only what differs from the project.
+  check, preview and export take --language <tag>,...|main|all and --variant <name>,...|main|all, and make every
+                                   one asked for. "main" is the project's own language, or its own pictures.
+                                   Files go to exports/<kit>/<tag>, exports/<kit>/variants/<name> and
+                                   exports/<kit>/variants/<name>/<tag>. The project's own language stays in exports/<kit>.
+
 Making pictures and films
   check <project> <kit>...          What a kit will write, what is missing, and the names used in changes.
   preview <project> <kit>...        A picture of everything in it, to look at. --all shows every template, mockup or film.
@@ -219,6 +244,8 @@ const OPTIONS = {
   picture: { type: 'string' },
   scene: { type: 'string' },
   to: { type: 'string' },
+  language: { type: 'string', multiple: true },
+  variant: { type: 'string', multiple: true },
 } as const
 
 const stop = (message: string): never => {
@@ -328,6 +355,25 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
   }
   const mine = (): Promise<Own> => store.listTemplates()
 
+  /** The one language or variant that `set` is about, if any. */
+  const setVersion = (address: string | undefined): Version | undefined => {
+    const one = (name: string, list: string[] | undefined) => {
+      const all = list?.flatMap((l) => l.split(',')).filter(Boolean)
+      if (all && all.length !== 1) stop(`--${name} takes one at a time here.`)
+      return all?.[0]
+    }
+    const language = one('language', o.language)
+    const variant = one('variant', o.variant)
+    if (!language && !variant) return undefined
+    if (address) stop('--language and --variant go with store and launch kits, not with an address.')
+    if (language === 'all' || variant === 'all') stop('Name one language or variant to change.')
+    return { ...(language ? { language } : {}), ...(variant ? { variant } : {}) }
+  }
+  /** A language is added with its first words. */
+  const withAsked = (product: Product, { language }: Version) =>
+    language && !isOwnLanguage(product, language) && !product.languages?.[language]
+      ? withLanguage(product, language, true)
+      : product
   const summary = (product: Product, folder: string) => ({
     id: product.id,
     name: product.name,
@@ -349,6 +395,24 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       ...(a.fit ? { fit: a.fit } : {}),
     })),
     kits: kitsFor(product.types).map((k) => k.id),
+    ...(product.language ? { language: product.language } : {}),
+    ...(languagesOf(product).length
+      ? {
+          languages: languagesOf(product).map((tag) => ({
+            tag,
+            captures: Object.keys(product.languages![tag]!.captures).length,
+            missing: versionOf(product, { language: tag }).missing,
+          })),
+        }
+      : {}),
+    ...(variantsOf(product).length
+      ? {
+          variants: variantsOf(product).map((name) => {
+            const v = product.variants![name]!
+            return { name, about: v.about, kits: Object.keys(v.documents), words: Object.keys(v.words).length }
+          }),
+        }
+      : {}),
   })
   const inWords = (s: ReturnType<typeof summary>) =>
     [
@@ -359,6 +423,23 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
           `  ${f.name}  ${f.kind}${f.device ? `, for ${f.device}` : f.screen && f.kind !== 'art' ? `, ${f.screen}` : ''}${f.platform ? `, ${f.platform}` : ''}  ${f.size}${f.headline ? `  ${JSON.stringify(f.headline)}` : ''}`,
       ),
       `Kits: ${[...s.kits, MOCKUPS.id, FILMS].join(', ')}`,
+      ...(s.languages
+        ? [
+            `Languages: ${s.language ?? 'its own'}, then ${s.languages
+              .map(
+                (l) =>
+                  `${l.tag} (${l.captures} ${l.captures === 1 ? 'capture' : 'captures'}${l.missing.length ? `, ${l.missing.length} ${l.missing.length === 1 ? 'word' : 'words'} missing` : ''})`,
+              )
+              .join(', ')}`,
+          ]
+        : []),
+      ...(s.variants
+        ? [
+            `Variants: ${s.variants
+              .map((v) => `${v.name}${v.about ? ` "${v.about}"` : ''} (${v.kits.join(', ') || 'words only'})`)
+              .join(', ')}`,
+          ]
+        : []),
     ].join('\n')
 
   /** One thing that a command is about: a kit, the mockups or the films, and for those perhaps one preset on a device. */
@@ -370,6 +451,11 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
     at?: { kit: StageId; device: At['device']; made?: Made }
     /** What people call it: the kit or the address, as it was asked for. */
     name: string
+    /** A language or a variant of a store or launch kit, which `product` already is. */
+    version?: Version
+    /** What that version lacks to be exported, and what is worth knowing about it. */
+    missing?: string[]
+    notes?: string[]
   }
   async function forRun(name: string | undefined) {
     const { id, folder } = await find(name)
@@ -433,7 +519,17 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
     const idle = !lit && (['samples', 'resolution', 'quality'] as const).find((k) => o[k] && o[k] !== 'quick')
     if (idle) stop(`--${idle} goes with cinematics and realistic mockups only.`)
     if (o.fps && !runs.some((x) => x.kit === FILMS)) stop('--fps goes with cinematics only.')
-    return { folder, own, runs }
+    return { folder, own, runs: o.language || o.variant ? runs.flatMap(inVersions) : runs }
+  }
+  /** A run for each language and variant asked for. Only store and launch kits have them. */
+  const inVersions = (run: Run): Run[] => {
+    if (run.kit === FILMS || run.kit === MOCKUPS.id || run.at)
+      stop('--language and --variant go with store and launch kits. Mockups and films show the project as it is.')
+    return versionsAsked(run.product, o.language, o.variant).map((version) => {
+      const { product, missing, notes } = versionOf(run.product, version)
+      const words = versionInWords(run.product, version)
+      return { ...run, product, version, missing, notes, name: words ? `${run.name} (${words})` : run.name }
+    })
   }
   /** Runs about one thing each. An address without a preset has too much for some commands. */
   const single = (runs: Run[]) => {
@@ -444,18 +540,39 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
         )
     return runs
   }
-  const kitRun = (product: Product, id: string, { templates: own }: Own) => {
+  const kitRun = (product: Product, id: string, { templates: own }: Own, version?: Version) => {
     const whole = knownKit(id)
     // Planned with only these sizes, so that a remark about all pictures stands with one that is made.
     const kit =
       id === MOCKUPS.id && o.format
         ? { ...whole, artifacts: whole.artifacts.filter((a) => o.format?.includes(a.id)) }
-        : whole
+        : isOwnLanguage(product, version?.language)
+          ? whole
+          : // The store takes some pictures once, for every language.
+            { ...whole, artifacts: whole.artifacts.filter((a) => !a.oneLanguage) }
     const template = o.template
       ? known(`${kit.id} template`, o.template, templatesOf(product, kit, own), (t) => t.id)
       : (templateOf(product, kit, own) ?? stop(`${kit.name} has no templates.`))
     const doc = { ...(product.documents[kit.id] ?? emptyDocument(template.id)), templateId: template.id }
-    return { kit, template, doc, planned: plan(product, kit, template, doc) }
+    const planned = plan(product, kit, template, doc)
+    if (!version) return { kit, template, doc, planned }
+    // What the store says about pictures in other languages and about tests, where this run is about one of them.
+    const first = planned.artifacts[0]?.artifact.id ?? ''
+    const rules = [
+      ...(!isOwnLanguage(product, version.language) && whole.languages ? [whole.languages] : []),
+      ...(version.variant && whole.tests ? [whole.tests] : []),
+    ]
+    const tested = version.variant && whole.tests && variantsOf(product).length > whole.tests.variants
+    const issues = [
+      ...planned.issues,
+      ...rules.map((r) => ({
+        level: 'reminder' as const,
+        rule: 'versions',
+        message: `${r.text}${tested && r === whole.tests ? ` This project has ${variantsOf(product).length} variants, so one test takes only some of them.` : ''} (${r.source}, checked ${r.checkedOn})`,
+        artifactId: first,
+      })),
+    ]
+    return { kit, template, doc, planned: { ...planned, issues, folder: folderFor(planned.folder, version, product) } }
   }
   /** Whether a kit has its template only because nobody chose one, which is easily missed after saving one's own. */
   const unchosen = (product: Product, id: string) => (o.template || product.documents[id] ? undefined : true)
@@ -597,6 +714,10 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       if (o.device !== undefined && !deviceNamed(o.device))
         stop(`There is no device "${o.device}". There are: ${LISTED.map(publicId).join(', ')}.`)
       const as = o.as === undefined ? undefined : one('kind', o.as, ['logo', 'screenshot', 'recording', 'art'] as const)
+      const language = setVersion(undefined)?.language
+      if (o.variant) stop('A variant has the captures of the project. Add them without --variant.')
+      if (language && ((as && as !== 'screenshot') || o.device))
+        stop('In another language only screenshots are added, each in the place of the one of its name.')
       const paths: string[] = []
       for (const given of rest.slice(1)) {
         const path = resolve(given)
@@ -638,6 +759,18 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
             ...(await store.addAsset(id, extension, data)),
             name,
             mime,
+          }
+          if (language) {
+            if (kind !== 'screenshot') stop(`It is a ${kind}. In another language only screenshots are added.`)
+            let replaced = false
+            await change(id, (p) => {
+              const main = capturedIn(p, name, platform)
+              replaced = !!p.languages?.[language]?.captures[main.id]
+              return withLanguageCapture(withAsked(p, { language }), language, main, asset)
+            })
+            added.push({ name, kind, replaced })
+            step(`${replaced ? 'Replaced' : 'Added'} ${name} in ${language} (${seen.width}×${seen.height})`)
+            continue
           }
           let replaced = false
           let target: DeviceId | undefined
@@ -777,8 +910,13 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
         'The change',
       )
       const own = await mine()
+      const version = setVersion(address)
       const make = (p: Product) =>
-        address ? applyChangeAt(p, wholeAddress(address, own, p), input, own) : applyChange(p, input, own)
+        address
+          ? applyChangeAt(p, wholeAddress(address, own, p), input, own)
+          : version
+            ? applyChangeIn(withAsked(p, version), version, input, own)
+            : applyChange(p, input, own)
       const moves = typeof input === 'object' && input && ('keys' in input || 'seen' in input)
       if (address && moves) {
         const next = make((await store.open(id)).product)
@@ -795,13 +933,19 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
           { saved: true, now: describeAt(product, at, { fitted: now?.fitted }) },
           [`Saved for ${addressOf(at)}.`, ...held].join('\n'),
         )
+      } else if (version) {
+        const { missing } = versionOf(product, version)
+        give(
+          { saved: true, version: { ...version, missing }, project: s },
+          [`Saved for ${versionInWords(product, version)}.`, ...missing.map((m) => `Still missing: ${m}.`)].join('\n'),
+        )
       } else give({ saved: true, project: s }, 'Saved.')
       return 0
     }
     case 'check': {
       const { own, runs } = await forRun(rest[0])
       let bad = false
-      const look = async ({ kit: id, product }: Run) => {
+      const look = async ({ kit: id, product, version, missing = [], notes = [] }: Run) => {
         const planned = sceneRun(product, id, own)
         if (planned) {
           const scene = describeScene(planned)
@@ -822,14 +966,20 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
           })
           return { kit: id, ...film, faults }
         }
-        const { kit, template, doc, planned: kitPlan } = kitRun(product, id, own)
-        bad ||= kitPlan.issues.some((i) => i.level === 'error')
+        const { kit, template, doc, planned: kitPlan } = kitRun(product, id, own, version)
+        bad ||= kitPlan.issues.some((i) => i.level === 'error') || missing.length > 0
         const pictures = describePlan(product, kitPlan)
         return {
           kit: kit.id,
+          version: version && {
+            ...version,
+            about: versionInWords(product, version),
+            folder: `exports/${kitPlan.folder}`,
+            missing,
+          },
           template: template.id,
           unchosen: unchosen(product, id),
-          repeated: [...repeats(pictures), ...withoutArt(pictures)],
+          repeated: [...repeats(pictures), ...withoutArt(pictures), ...notes],
           theme: { ...template.theme, ...doc.theme[template.id] },
           issues: kitPlan.issues,
           pictures,
@@ -876,8 +1026,10 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
                 ...Object.entries(p.art).flatMap(([art, name]) => (name ? [`      ${art}: ${name}`] : [])),
               ]),
             ])
+            const v = k.version?.about ?? ''
             return [
-              `${k.kit}: ${templateInWords(k)}`,
+              `${k.kit}${v ? ` (${v})` : ''}: ${templateInWords(k)}`,
+              ...(k.version?.missing ?? []).map((m) => `  PROBLEM: missing ${m}`),
               ...lines,
               ...k.repeated.map((r) => `  Note: ${r}`),
               ...issueLines(k.issues.map((i) => ({ ...i, where: i.artifactId }))),
@@ -896,7 +1048,7 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       if (o.still !== undefined) return await trial(folder, own, runs)
       if (o.quality ?? o.samples ?? o.resolution ?? o.fps)
         stop('Add --still <second> to see one frame of a film in that quality. The usual preview is always the same.')
-      for (const [i, { kit: id, product, at, name: asked }] of runs.entries()) {
+      for (const [i, { kit: id, product, at, name: asked, version }] of runs.entries()) {
         const all = o.all || (at && !at.made)
         const scene = all ? undefined : sceneRun(product, id, own)
         const rows =
@@ -908,8 +1060,15 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
                 ? mockupRows(product, own, (await browser()).able.webgl)
                 : scene
                   ? sceneRows(scene)
-                  : kitRows(product, id, own)
-        const name = `${asked.replace(/\/$/, '').replaceAll('/', '-').slice(0, 72)}${o.all ? '-all' : ''}.png`
+                  : kitRows(product, id, own, version)
+        const name = `${[
+          asked.replace(/\/$/, '').replaceAll('/', '-'),
+          ...(version ? [folderFor('', version, product).slice(1).replaceAll('/', '-')] : []),
+        ]
+          .filter(Boolean)
+          .join('-')
+          .replace(/[^A-Za-z0-9._-]+/g, '-')
+          .slice(0, 72)}${o.all ? '-all' : ''}.png`
         step(`Drawing ${asked}…`)
         const page = await browser()
         // What a small one leaves over is for the next.
@@ -932,17 +1091,44 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       const { folder, own, runs } = await forRun(rest[0])
       if (o.still !== undefined && !(runs.length === 1 && runs[0]!.kit === FILMS))
         stop('--still goes with cinematics only.')
-      const results: (Exported & { kit: string; template?: string; unchosen?: boolean | undefined; light?: string })[] =
-        []
+      const results: (Exported & {
+        kit: string
+        template?: string
+        unchosen?: boolean | undefined
+        light?: string
+        version?: string
+      })[] = []
       const page = await browser()
       if (page.able.software) say('No graphics card can be used here, so the processor draws. That is slow for films.')
-      for (const { kit: id, product, name } of single(runs)) {
+      for (const { kit: id, product, name, version, missing = [] } of single(runs)) {
         const planned = sceneRun(product, id, own) ?? (id === FILMS ? filmRun(product, own) : undefined)
         if (!planned) {
+          const { template, planned } = kitRun(product, id, own, version)
+          const about = {
+            kit: id,
+            template: template.id,
+            unchosen: unchosen(product, id),
+            ...(version ? { version: versionInWords(product, version) } : {}),
+          }
+          // Pictures in a language with words of another one are not made: they would look finished and be wrong.
+          if (missing.length) {
+            const where = 'This version'
+            results.push({
+              ...about,
+              folder: join(folder, 'exports', planned.folder),
+              files: [],
+              issues: missing.map((m) => ({
+                level: 'error' as const,
+                rule: 'missing-words',
+                message: `Missing ${m}.`,
+                where,
+              })),
+            })
+            continue
+          }
           step(`Exporting ${name}…`)
-          const { template, planned } = kitRun(product, id, own)
           const made = await page.ask<Exported>({ do: 'kit', product, folder, kit: id, plan: planned })
-          results.push({ kit: id, template: template.id, unchosen: unchosen(product, id), ...made })
+          results.push({ ...about, ...made })
           continue
         }
         const { light } = ready(planned, page)
@@ -978,7 +1164,7 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
         full
           .map((r) =>
             [
-              `${r.kit}: ${r.files.length} files${r.light ? `, ${r.light} light` : ''}${r.template ? `, with ${templateInWords(r)}` : ''}`,
+              `${r.kit}${r.version ? ` (${r.version})` : ''}: ${r.files.length} files${r.light ? `, ${r.light} light` : ''}${r.template ? `, with ${templateInWords(r)}` : ''}`,
               ...r.files.map((f) => `  ${f}`),
               ...issueLines(r.issues),
             ].join('\n'),
@@ -1351,9 +1537,10 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
       ),
     )
   }
-  function kitRows(product: Product, id: string, own: Own) {
+  function kitRows(product: Product, id: string, own: Own, version?: Version) {
     if (!o.all) {
-      const { kit, template, planned } = kitRun(product, id, own)
+      const { kit, template, planned } = kitRun(product, id, own, version)
+      const words = version ? versionInWords(product, version) : ''
       if (o.picture)
         known(
           'picture',
@@ -1371,7 +1558,7 @@ export async function perform(argv: string[], store: Store, way: Way): Promise<n
           const filled = a.scenes.filter((s) => s.frames.some((f) => !f.missing))
           return inRows(filled.length ? filled : a.scenes, (s) => (s.job.scene.span * tall * width) / height).map(
             (scenes, i) => ({
-              label: `${kit.name} · ${template.id} · ${a.artifact.label} (${a.artifact.id})${i ? ', more' : ''}`,
+              label: `${kit.name}${words ? ` · ${words}` : ''} · ${template.id} · ${a.artifact.label} (${a.artifact.id})${i ? ', more' : ''}`,
               height: tall,
               scenes,
             }),

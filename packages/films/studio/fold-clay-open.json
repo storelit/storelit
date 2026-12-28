@@ -47,6 +47,7 @@
       "body": "ink",
       "fold": 160,
       "device": "android-fold-open",
+      "also": ["fold-ultra-open", "pixel-fold-open"],
       "slot": "inner.1"
     },
     {
@@ -60,6 +61,7 @@
       "body": "ink",
       "fold": 160,
       "device": "android-fold-open",
+      "also": ["fold-ultra-open", "pixel-fold-open"],
       "slot": "inner.2"
     },
     {
@@ -73,6 +75,7 @@
       "body": "ink",
       "fold": 160,
       "device": "android-fold-open",
+      "also": ["fold-ultra-open", "pixel-fold-open"],
       "slot": "inner.3"
     }
   ],

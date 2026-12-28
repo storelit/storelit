@@ -27,6 +27,7 @@
         "pitch": 90
       },
       "device": "android-fold-open",
+      "also": ["fold-ultra-open", "pixel-fold-open"],
       "slot": "inner.1"
     }
   ],

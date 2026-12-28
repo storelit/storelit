@@ -53,7 +53,7 @@
        "pitch": -12,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      },
      {
@@ -176,7 +176,8 @@
        "pitch": -30,
        "spin": 0
       },
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "frame": "window"
      },
      {
@@ -496,7 +497,7 @@
        "pitch": -12,
        "spin": 0
       },
-      "device": "laptop",
+      "device": "galaxy-book",
       "frame": "window"
      }
     ]

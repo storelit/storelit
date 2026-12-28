@@ -45,6 +45,7 @@ import {
 } from './devices'
 import { editedScene } from './edit'
 import { type Hinge, hingeWith } from './film'
+import { unwritten } from './scripts'
 import { type Enlarged, enlargedOn, softNotes } from './soft'
 import { slotAbout, wordsAbout } from './words'
 
@@ -65,11 +66,13 @@ export * from './quality'
 export * from './refuse'
 export * from './rows'
 export * from './scenes'
+export * from './scripts'
 export * from './soft'
 export * from './state'
 export * from './story'
 export * from './studio'
 export * from './timeline'
+export * from './versions'
 export * from './words'
 
 export interface SceneJob {
@@ -593,6 +596,17 @@ export function plan(product: Product, kit: Kit, template: Template, doc: KitDoc
     }
     return { artifact, scenes }
   })
+  // Letters that no bundled font writes would come out in a font of this computer.
+  for (const { artifact, scenes } of artifacts) {
+    const letters = [...new Set(scenes.flatMap((s) => Object.values(s.job.texts).flatMap(unwritten)))]
+    if (letters.length)
+      issues.push({
+        level: 'warning',
+        rule: 'script',
+        message: `The fonts of Storelit write Latin, Cyrillic, Greek and Vietnamese, so ${letters.slice(0, 8).join(' ')} would be drawn in a font of this computer, and look different on another one.`,
+        artifactId: artifact.id,
+      })
+  }
   // Of one section every kind is needed, so its pictures are of no use alone.
   for (const { artifact, scenes } of artifacts) {
     if (!artifact.set || !scenes.length) continue

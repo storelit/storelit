@@ -116,7 +116,19 @@ only when a device is added or changed. All of them take two seconds:
 What a device looks like is in `phones.py`, `laptops.py` and `screens.py`, in millimetres; what they are made from (outlines, edges,
 lenses, keys, letters) is in `shapes.py`. The script writes the model and its measures (`packages/render/src/shapes.ts`). Then give the
 device its record in `packages/schema/src/devices.ts` (name, screen, sizes, colours) and put it in the kits it belongs in
-(`packages/kits/data/`). The tests say what is missing. To look at one from every side:
+(`packages/kits/data/`). The tests say what is missing. Most fields are explained where they are declared. Four of them, three in
+the record and one in the drawing, change what the app does with a device:
+
+- `scale`: a tablet that really is larger or smaller than the others stands so beside them. It is the device's size as a part
+  of the size all tablets had before. `tablets.test.ts` measures each tablet and each laptop in every film and scene that has
+  room for one, and finds what touches or floats.
+- `tall`: a folding phone that is tall when shut, like a phone. Its outer screen takes a phone's screenshots, and presets made
+  for the wide foldables do not offer it.
+- `hidden`: no longer offered. Projects that use the device still show it, under "No longer offered".
+- `aside`, in `phones.py`: the camera's cut sits in a long edge of the screen, as on the Galaxy Tab S12 Ultra, and is drawn
+  only when the device is on its side.
+
+To look at one from every side:
 
     STORELIT_BROWSER=/usr/bin/brave node scripts/models/look.ts macbook-pro --sides=front,left,back,behind,top
     STORELIT_BROWSER=/usr/bin/brave node scripts/models/look.ts iphone-pro --pose=156,8,0 --size=3600 --crop=0,0,1,0.34

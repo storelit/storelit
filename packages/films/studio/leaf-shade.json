@@ -28,7 +28,7 @@
     {
       "id": "phone",
       "device": "android-round",
-      "also": ["android-tablet", "ipad", "ipad-11", "ipad-mini"],
+      "also": ["android-tablet", "ipad", "ipad-11", "ipad-mini", "tablet-ultra"],
       "slot": "phone.1",
       "place": {
         "yaw": 14

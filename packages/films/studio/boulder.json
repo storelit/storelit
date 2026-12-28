@@ -29,7 +29,8 @@
   "devices": [
     {
       "id": "laptop",
-      "device": "laptop-dark",
+      "device": "galaxy-book",
+      "body": "#3d3f44",
       "slot": "desktop.1",
       "place": {
         "y": 1.69,

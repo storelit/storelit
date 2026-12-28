@@ -422,7 +422,7 @@ test('mockups fill themselves, say what they lack, and are exported beside each 
   await expect(page.getByText(/marketing guidelines/)).toHaveCount(0)
 
   // A laptop's mockup wants a desktop capture, which this product does not have. The list says so already.
-  await toDevice(page, 'Mockups', 'Dell XPS Style')
+  await toDevice(page, 'Mockups', 'Samsung Galaxy Book Style')
   const laptop = page.getByRole('link', { name: 'Laptop', exact: true })
   await expect(laptop).toContainText('needs a computer screenshot, ideally 2880 × 1800')
   await laptop.click()
@@ -469,7 +469,7 @@ test('mockups fill themselves, say what they lack, and are exported beside each 
   expect(await headers(folder)).toEqual({ ...sizes('solo'), ...sizes('duo') })
 
   // Without a desktop screenshot this one cannot be made, and says why.
-  await toDevice(page, 'Mockups', 'Dell XPS Style', 'Laptop')
+  await toDevice(page, 'Mockups', 'Samsung Galaxy Book Style', 'Laptop')
   const refused = await askExport(page)
   await expect(refused).toContainText('This mockup needs a computer screenshot')
   await expect(refused.getByRole('button', { name: 'Export', exact: true })).toBeDisabled()
@@ -566,7 +566,7 @@ test('cinematics play a recording, and changes to a film are kept for its device
     .setInputFiles(['fixtures/logo.png', 'fixtures/recordings/phone.mp4', phones[0]!])
   await expect(page.getByTestId('asset')).toHaveCount(3)
   // Films without a capture for every screen say so.
-  await toDevice(page, 'Cinematics', 'Dell XPS Style')
+  await toDevice(page, 'Cinematics', 'Samsung Galaxy Book Style')
   await expect(page.getByRole('link', { name: 'Desk', exact: true })).toContainText(
     'needs a computer recording or screenshot',
   )

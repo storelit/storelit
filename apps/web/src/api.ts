@@ -63,9 +63,9 @@ export const api = {
   /** One of those files. */
   exportedFile: async (id: string, folder: string, name: string) =>
     new Blob([await (await call(`projects/${id}/exports/${folder}/${name}`)).blob()], { type: typeOfExport(name) }),
-  /** Takes away what earlier exports of the kit wrote and this one did not. */
-  finishExport: (id: string, kit: string, files: string[]) =>
-    json<{ folder: string }>(`projects/${id}/exports/${kit}`, { method: 'POST', body: JSON.stringify({ files }) }),
+  /** Takes away what earlier exports of the kit, or of one of its languages or variants, wrote and this one did not. */
+  finishExport: (id: string, folder: string, files: string[]) =>
+    json<{ folder: string }>(`projects/${id}/exports/${folder}`, { method: 'POST', body: JSON.stringify({ files }) }),
   /** `folder` is below `exports`: a kit's id, or `mockups/iphone`. */
   writeExport: (id: string, folder: string, name: string, data: Blob) =>
     json(`projects/${id}/exports/${folder}/${name}`, { method: 'PUT', body: data }),

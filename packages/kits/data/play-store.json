@@ -282,11 +282,27 @@
   "phone",
   "android-fold",
   "android-fold-open",
-  "android-tablet"
+  "fold-ultra",
+  "fold-ultra-open",
+  "pixel-fold",
+  "pixel-fold-open",
+  "android-tablet",
+  "tablet-ultra"
  ],
  "deviceNote": {
   "text": "Google Play recommends screenshots without devices, since they age and may put some people off. It accepts them, but may promote the app less. Switch device frames off to follow the recommendation.",
   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
   "checkedOn": "2026-12-23"
+ },
+ "languages": {
+  "text": "Each language of the listing can have pictures of its own. A language without them shows those of the default language.",
+  "source": "https://support.google.com/googleplay/android-developer/answer/9844778",
+  "checkedOn": "2026-12-27"
+ },
+ "tests": {
+  "variants": 2,
+  "text": "A store listing experiment tests up to 2 variants against the current listing, in the default language or in up to 5 languages. Custom store listings, up to 50, each take pictures of their own.",
+  "source": "https://support.google.com/googleplay/android-developer/answer/12053285",
+  "checkedOn": "2026-12-27"
  }
 }

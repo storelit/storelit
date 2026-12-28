@@ -155,7 +155,7 @@ async function start(page: Page, name: string, files: string[]) {
 test('the words of a promo film are its own, and come back with undo and after a reload', async ({ page }) => {
   await start(page, 'Told here', ['fixtures/logo.png', 'fixtures/phone-1.png', 'fixtures/phone-2.png'])
   await page.getByLabel('Headline').first().fill('From the project')
-  await toDevice(page, 'Cinematics', 'Dell XPS Style')
+  await toDevice(page, 'Cinematics', 'Samsung Galaxy Book Style')
   const promo = page.getByRole('region', { name: 'With words', exact: true })
   await expect(promo.getByRole('link', { name: 'Story' })).toContainText('needs a computer recording or screenshot')
   await toDevice(page, 'Cinematics', 'Google Pixel Style', 'Story')

@@ -61,16 +61,23 @@ const Address = z
 const Kits = z
   .array(z.union([z.enum(KITS), Address]))
   .min(1)
-  .describe('Ids of kits, or addresses')
+  .describe('Kit ids or addresses')
 /** For one run only: the project keeps its own. */
 const forRun = {
-  template: z.string().optional().describe('Another template or mockup for this run'),
-  film: z.string().optional().describe('Another film for this run'),
+  template: z.string().optional().describe('Template or mockup for this run'),
+  film: z.string().optional().describe('Film for this run'),
   format: z
     .array(z.enum([...FORMAT_IDS, 'portrait']))
     .min(1)
     .optional()
     .describe('Shapes to make'),
+  language: z.string().optional().describe('de-DE,fr, main or all'),
+  variant: z.string().optional().describe('Names, main or all'),
+}
+/** One language or variant that a change or new captures are about. */
+const version = {
+  language: z.string().optional(),
+  variant: z.string().optional(),
 }
 /** How a film or realistic mockup is exported, for one run only. */
 const quality = {
@@ -168,13 +175,14 @@ export const tools = (): Tool[] => [
           "What they are, if guessed wrong. art is the product's own material, such as an illustration or icon",
         ),
       device: z.string().optional().describe('Id of their device, such as samsung-fold, if their size does not tell'),
+      language: version.language,
     },
     {
       name: 'add',
       title: 'Bring in captures and a logo',
       description:
         "Copies screenshots, recordings and a logo into a project and finds out what each is. A file named like one that is there takes its place. The user's own files are not touched.",
-      command: (g) => ['add', ...options(g, 'platform', 'as', 'device'), '--', g.project, ...g.files],
+      command: (g) => ['add', ...options(g, 'platform', 'as', 'device', 'language'), '--', g.project, ...g.files],
     },
   ),
   tool(
@@ -222,6 +230,7 @@ export const tools = (): Tool[] => [
     {
       project: Project,
       address: Address.optional().describe('The change is then about that preset on that device alone'),
+      ...version,
       // With an address it names the devices of that preset, which only the project knows.
       change: z.record(z.string(), z.unknown()).meta({ ...schemaOf(Change), additionalProperties: true }),
     },
@@ -231,8 +240,9 @@ export const tools = (): Tool[] => [
       description:
         'Changes words, colours, templates, layers, mockups, films. With an address it takes what "show" gives, as in {"phone": {"fold": 130}} or in a film {"keys": {"close.end": {"phone": {"turn": 20}}}}. Give only what changes. Wrong names are refused, with the right ones. All of it is in changes.md.',
       replaces: true,
-      command: ({ project, address, change }) => [
+      command: ({ project, address, change, language, variant }) => [
         'set',
+        ...options({ language, variant }, 'language', 'variant'),
         '--',
         project,
         ...(address ? [address] : []),
@@ -248,7 +258,13 @@ export const tools = (): Tool[] => [
       description:
         'What an export would write, what is missing, which store rules apply, and the names of every word, screen and layer for "set". For a realistic mockup also how each screen is seen, and what is wrong with it.',
       reads: true,
-      command: (g) => ['check', ...options(g, 'template', 'film', 'format'), '--', g.project, ...g.kits],
+      command: (g) => [
+        'check',
+        ...options(g, 'template', 'film', 'format', 'language', 'variant'),
+        '--',
+        g.project,
+        ...g.kits,
+      ],
     },
   ),
   tool(
@@ -274,7 +290,18 @@ export const tools = (): Tool[] => [
         'Draws what an export would write and gives it back as pictures. Look before exporting, and after every change. One kit at a time is seen best: the more there is in one answer, the smaller it gets.',
       command: (g) => [
         'preview',
-        ...options(g, 'all', 'picture', 'template', 'film', 'format', 'still', ...Object.keys(quality)),
+        ...options(
+          g,
+          'all',
+          'picture',
+          'template',
+          'film',
+          'format',
+          'language',
+          'variant',
+          'still',
+          ...Object.keys(quality),
+        ),
         '--',
         g.project,
         ...g.kits,
@@ -297,7 +324,7 @@ export const tools = (): Tool[] => [
       replaces: true,
       command: (g) => [
         'export',
-        ...options(g, 'template', 'film', 'format', ...Object.keys(quality), 'still'),
+        ...options(g, 'template', 'film', 'format', 'language', 'variant', ...Object.keys(quality), 'still'),
         '--',
         g.project,
         ...g.kits,
